@@ -163,7 +163,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | **med** | Saved card action **“Copy”** duplicates the calculation; shell **Copy** writes clipboard — same word, different verbs | `saved-calculation-card.tsx:100-107` vs `calculator-shell.tsx:180-192` | Rename list action to “Duplicate” |
 | **med** | Hub tip uses emoji `⭐` (product elsewhere uses Lucide) | `calculators-hub.tsx:47` | Lucide `Star` inline or “Tap Save/star” |
 | **med** | Custom weights field `placeholder=" "` (space) — floating label only; easy to miss optional semantics | `trip-split-calculator.tsx:112-123` | Real example placeholder when floated, or helper only |
-| **med** | Magic caps: passengers `> 20`, tank percent `> 100` silent fail → “—” with no inline error | `trip-split-calculator.tsx:35-44`, `tank-fill-calculator.tsx:37-46` | Inline validation message under field |
+| **med** | Magic caps: passengers `> 20`, tank percent `> 100` silent fail → “—” with no inline error | `trip-split-calculator.tsx:35-44`, `tank-fill-calculator.tsx:37-46` | Inline validation message under field — **tank % done** (passengers in #20) |
 | **low** | DOM still contains text **“Saved as placeholder”** (opacity-0 + `aria-hidden`) | `calculator-shell.tsx:145-147` | Use `\u00a0` / empty string |
 | **low** | Maintenance cost-per-km shows prose “Add yearly distance” inside result value cell | `maintenance-cost-calculator.tsx:69-74` | Keep “—” + helper under field |
 | **low** | Saved filter select lacks visible label | `saved-calculations-page-client.tsx:59-77` | `aria-label="Filter by calculator"` |

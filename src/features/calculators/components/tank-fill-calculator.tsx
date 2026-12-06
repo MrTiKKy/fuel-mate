@@ -31,9 +31,15 @@ export function TankFillCalculator() {
     markSaved,
   } = useCalculatorSession("tank-fill", INITIAL);
 
+  const currentFuelPercent = parsePositive(values.currentFuelPercent);
+  const percentError =
+    values.currentFuelPercent.trim() !== "" &&
+    (currentFuelPercent === null || currentFuelPercent > 100)
+      ? "Enter a fuel level between 0 and 100%."
+      : null;
+
   const results = useMemo(() => {
     const tankCapacity = parsePositiveRequired(values.tankCapacity);
-    const currentFuelPercent = parsePositive(values.currentFuelPercent);
     const fuelPrice = parsePositive(values.fuelPrice);
 
     if (
@@ -65,7 +71,7 @@ export function TankFillCalculator() {
         emphasize: true,
       },
     ];
-  }, [values, currency]);
+  }, [values, currency, currentFuelPercent]);
 
   return (
     <CalculatorShell
@@ -96,6 +102,11 @@ export function TankFillCalculator() {
         min={0}
         max={100}
       />
+      {percentError ? (
+        <p className="px-1 text-xs text-destructive" role="status">
+          {percentError}
+        </p>
+      ) : null}
       <FloatingField
         label="Fuel price"
         suffix={`${currency}/L`}

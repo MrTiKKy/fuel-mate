@@ -94,7 +94,10 @@ export function FuelPageClient() {
               value={selectedCarId}
               onValueChange={(value) => void selectCar(value)}
             >
-              <SelectTrigger className="h-12 w-full rounded-xl border-border/70 bg-card px-4 text-base">
+              <SelectTrigger
+                className="h-12 w-full rounded-xl border-border/70 bg-card px-4 text-base"
+                aria-label="Vehicle"
+              >
                 <SelectValue placeholder="Select vehicle" />
               </SelectTrigger>
               <SelectContent>

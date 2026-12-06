@@ -86,6 +86,7 @@ export function DocumentsPageClient() {
                   updateFilters({ query: event.target.value })
                 }
                 placeholder="Search documents…"
+                aria-label="Search documents"
                 className="h-11 rounded-2xl"
               />
               <div className="grid grid-cols-2 gap-2">
@@ -97,7 +98,7 @@ export function DocumentsPageClient() {
                     })
                   }
                 >
-                  <SelectTrigger className="h-11 rounded-2xl">
+                  <SelectTrigger className="h-11 rounded-2xl" aria-label="Vehicle">
                     <SelectValue placeholder="Vehicle" />
                   </SelectTrigger>
                   <SelectContent>
@@ -118,7 +119,10 @@ export function DocumentsPageClient() {
                     })
                   }
                 >
-                  <SelectTrigger className="h-11 rounded-2xl">
+                  <SelectTrigger
+                    className="h-11 rounded-2xl"
+                    aria-label="Document type"
+                  >
                     <SelectValue placeholder="Type" />
                   </SelectTrigger>
                   <SelectContent className="max-h-72">
@@ -137,7 +141,10 @@ export function DocumentsPageClient() {
                     updateFilters({ sort: value as DocumentSort })
                   }
                 >
-                  <SelectTrigger className="col-span-2 h-11 rounded-2xl">
+                  <SelectTrigger
+                    className="col-span-2 h-11 rounded-2xl"
+                    aria-label="Sort documents"
+                  >
                     <SelectValue placeholder="Sort" />
                   </SelectTrigger>
                   <SelectContent>

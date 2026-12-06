@@ -43,7 +43,7 @@ Stage handoffs (Research → Architect → Developer → QA → Reviewer) still 
 | Schema docs | `prisma/schema.prisma` (reference only — runtime does **not** use Prisma Client) |
 | Auth | Auth.js / NextAuth v5 · Credentials (email/password, bcrypt) · JWT sessions |
 | Deploy | Vercel (env vars in project settings — **Andi only**) |
-| PWA | `@ducanh2912/next-pwa` is a dependency but **disabled** in `next.config.ts` |
+| PWA | `@ducanh2912/next-pwa` — production builds only (disabled in `next dev`; ADR 0005) |
 
 Node: **20 LTS** (see `.nvmrc`). Engines: `>=20 <23`.
 

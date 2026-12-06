@@ -22,7 +22,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 - [ ] **Incremental sync API** — full-dump transport remains (now debounced); no per-entity CRUD routes yet.
 - [ ] **Durable offline outbox** — survive reload while offline; beyond in-memory debounce queue.
 - [ ] **Document attachments in cloud** — `document_files` / hydrate path is MVP; blob size and round-trip need a deliberate design (prefer free/in-repo options; paid blob providers → Needs Andi).
-- [ ] **Re-enable PWA carefully** — `@ducanh2912/next-pwa` disabled in `next.config.ts` (Node 24 hang history); revisit on Node 20 only.
+- [x] **Re-enable PWA carefully** — ADR 0005: production builds emit SW; disabled in development. Device QA still recommended.
 - [ ] **Prisma as source of truth or retire it** — `prisma/schema.prisma` is reference-only; drift vs Neon SQL editor is likely. Prefer additive SQL only; never destructive live migrate.
 - [ ] **Auth hardening (code-side)** — validation, clearer errors, client UX. Email verification / OAuth / paid email providers → Needs Andi.
 - [x] **Guest / offline-first entry** — ADR 0004: Continuă pe dispozitiv + Settings sign-in CTA; README/About aligned.

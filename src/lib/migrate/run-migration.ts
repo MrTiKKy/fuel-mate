@@ -18,12 +18,12 @@ import {
  * IndexedDB → Neon dump upsert for a single authenticated user.
  *
  * Strategies:
- * - merge (default / Unește): upsert by id for this user_id (idempotent)
+ * - merge (default / AuthGate Merge): upsert by id for this user_id (idempotent)
  * - cloud: insert only rows whose id is not already owned by this user
  * - local: same as merge (local payload overwrites cloud fields for matching ids)
  *
  * Optional `pruneMissing` (ongoing sync only): after upserts, delete this user's
- * Neon rows absent from the dump. AuthGate Unește leaves this false (union).
+ * Neon rows absent from the dump. AuthGate Merge leaves this false (union).
  *
  * Conflict with another user's id: skip that row (logged in counts as 0) —
  * UUIDs from IndexedDB are unique per device; cross-user collision is negligible.

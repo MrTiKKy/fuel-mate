@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-06
-- **Context:** After local deletes, `maybePushLocalToCloud()` upserts the remaining IndexedDB dump but never removes Neon rows. Hydrate then resurrects deleted entities. Initial AuthGate `merge` (Unește) must remain a union, so prune cannot ride on `strategy` alone. See `docs/research.md`.
+- **Context:** After local deletes, `maybePushLocalToCloud()` upserts the remaining IndexedDB dump but never removes Neon rows. Hydrate then resurrects deleted entities. Initial AuthGate `merge` (Merge) must remain a union, so prune cannot ride on `strategy` alone. See `docs/research.md`.
 
 ## Decision
 

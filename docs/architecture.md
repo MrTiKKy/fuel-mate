@@ -22,7 +22,7 @@ The interactive app is **IndexedDB-first**. After login and successful migration
 ## Frontend
 
 - **Next.js 15 App Router** under `src/app/` (dashboard, cars, fuel, service, documents, calculators, statistics, insights, settings, auth, offline).
-- **Root layout** wraps the tree with Theme → Auth session → **AuthGate** → settings → `AppShell`. Unauthenticated users see login/signup, or may choose **Continuă pe dispozitiv** (guest-local IndexedDB only, ADR 0004). Cloud hydrate/migrate still requires Auth.js.
+- **Root layout** wraps the tree with Theme → Auth session → **AuthGate** → settings → `AppShell`. Unauthenticated users see login/signup, or may choose **Continue on this device** (guest-local IndexedDB only, ADR 0004). Cloud hydrate/migrate still requires Auth.js.
 - **Feature modules** in `src/features/*` own hooks, repositories, and page clients. Shared chrome and shadcn primitives live in `src/components/`.
 - Branding constants: `APP_NAME = "Garage+"` in `src/lib/constants/navigation.ts`. Package name: `garage-plus`.
 
@@ -61,7 +61,7 @@ The interactive app is **IndexedDB-first**. After login and successful migration
    - Both non-empty → conflict UI (`merge` / `cloud` / `local`).
 3. Migrate implementation: `src/lib/migrate/run-migration.ts` — per-row upserts keyed by id + `user_id` strategies.
 4. After success: `garage-plus:data-mode = cloud`, then hydrate IndexedDB from snapshot.
-5. Ongoing writes: repositories call `maybePushLocalToCloud()` which schedules a **debounced** POST of the entire local dump with strategy `merge` and **`pruneMissing: true`** (`src/lib/cloud/push-local.ts`, ADR 0002 + 0003). Serial queue after debounce; failures show a Sonner toast with **Retry** (not console-only). Prune deletes this user’s Neon rows whose ids are absent from the dump. One-time AuthGate migrate calls leave `pruneMissing` false so Unește stays a union.
+5. Ongoing writes: repositories call `maybePushLocalToCloud()` which schedules a **debounced** POST of the entire local dump with strategy `merge` and **`pruneMissing: true`** (`src/lib/cloud/push-local.ts`, ADR 0002 + 0003). Serial queue after debounce; failures show a Sonner toast with **Retry** (not console-only). Prune deletes this user’s Neon rows whose ids are absent from the dump. One-time AuthGate migrate calls leave `pruneMissing` false so Merge stays a union.
 
 There is **no** incremental row API yet; cloud deletes for ongoing sync are handled via dump + prune, not per-entity DELETE routes.
 

@@ -7,7 +7,7 @@
 ## Decision
 
 1. **Remove** `USE_CLOUD_DB` from `.env.example`, README, and architecture required-env lists — do **not** wire it into runtime.
-2. Local-only UX remains: **Continuă pe dispozitiv** + `data-mode=local`. Cloud path remains: authenticated migrate/hydrate + `data-mode=cloud`.
+2. Local-only UX remains: **Continue on this device** + `data-mode=local`. Cloud path remains: authenticated migrate/hydrate + `data-mode=cloud`.
 3. Do **not** change Vercel/hosting/env/secrets in this slice. If a leftover `USE_CLOUD_DB` key exists on the Vercel project, deleting it is optional cleanup for Andi (Needs Andi).
 
 ## Consequences

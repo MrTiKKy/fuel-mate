@@ -6,7 +6,7 @@ export const migratePayloadSchema = z.object({
   strategy: z.enum(["merge", "cloud", "local"]).default("merge"),
   /**
    * When true, after upserts delete this user's Neon rows absent from the dump.
-   * Used by ongoing cloud sync only — not by AuthGate Unește (union) migrate.
+   * Used by ongoing cloud sync only — not by AuthGate Merge (union) migrate.
    * See docs/adr/0002-cloud-prune-missing-on-sync.md.
    */
   pruneMissing: z.boolean().optional().default(false),

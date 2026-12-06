@@ -103,7 +103,7 @@ export function SavedCalculationCard({
             onClick={onDuplicate}
           >
             <Copy className="size-3.5" />
-            Copy
+            Duplicate
           </button>
           <button
             type="button"

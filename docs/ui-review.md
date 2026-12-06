@@ -159,12 +159,12 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | **high** | Trip split `passengers: "2"` makes `hasInput` always true → Reset always enabled; empty trip still “dirty” | `trip-split-calculator.tsx:14-17,29`, `use-calculator-fields.ts:18-21` | Default passengers `""` or exclude default-only fields from `hasInput` |
 | **med** | No prefill from active car (tank capacity, avg consumption, last price) — empty magic blanks | all `INITIAL` blocks e.g. `fuel-cost-calculator.tsx:15-19`, `tank-fill-calculator.tsx:15-19` | Prefill from active car + recent fuel entry when available — **done** (`prefill.ts` + session mapping; skips `?saved=`) |
 | **med** | Input suffixes hardcoded `km` / `L` / `L/100km` / `/L` (no currency symbol on price) | e.g. `fuel-cost-calculator.tsx:77-97`, `tank-fill-calculator.tsx:82-103` | Settings-aware units; price suffix `${currency}/L` |
-| **med** | Results toolbar Save/Reset/Copy can overflow narrow widths (`w-[5.75rem]` Save) | `calculator-shell.tsx:150-193` | Icon-only under `sm`, or wrap actions under title |
-| **med** | Saved card action **“Copy”** duplicates the calculation; shell **Copy** writes clipboard — same word, different verbs | `saved-calculation-card.tsx:100-107` vs `calculator-shell.tsx:180-192` | Rename list action to “Duplicate” |
-| **med** | Hub tip uses emoji `⭐` (product elsewhere uses Lucide) | `calculators-hub.tsx:47` | Lucide `Star` inline or “Tap Save/star” |
+| **med** | Results toolbar Save/Reset/Copy can overflow narrow widths (`w-[5.75rem]` Save) | `calculator-shell.tsx:150-193` | Icon-only under `sm`, or wrap actions under title — **done** |
+| **med** | Saved card action **“Copy”** duplicates the calculation; shell **Copy** writes clipboard — same word, different verbs | `saved-calculation-card.tsx:100-107` vs `calculator-shell.tsx:180-192` | Rename list action to “Duplicate” — **done** |
+| **med** | Hub tip uses emoji `⭐` (product elsewhere uses Lucide) | `calculators-hub.tsx:47` | Lucide `Star` inline or “Tap Save/star” — **done** |
 | **med** | Custom weights field `placeholder=" "` (space) — floating label only; easy to miss optional semantics | `trip-split-calculator.tsx:112-123` | Real example placeholder when floated, or helper only |
 | **med** | Magic caps: passengers `> 20`, tank percent `> 100` silent fail → “—” with no inline error | `trip-split-calculator.tsx:35-44`, `tank-fill-calculator.tsx:37-46` | Inline validation message under field — **tank % done** (passengers in #20) |
-| **low** | DOM still contains text **“Saved as placeholder”** (opacity-0 + `aria-hidden`) | `calculator-shell.tsx:145-147` | Use `\u00a0` / empty string |
+| **low** | DOM still contains text **“Saved as placeholder”** (opacity-0 + `aria-hidden`) | `calculator-shell.tsx:145-147` | Use `\u00a0` / empty string — **done** |
 | **low** | Maintenance cost-per-km shows prose “Add yearly distance” inside result value cell | `maintenance-cost-calculator.tsx:69-74` | Keep “—” + helper under field |
 | **low** | Saved filter select lacks visible label | `saved-calculations-page-client.tsx:59-77` | `aria-label="Filter by calculator"` |
 | **low** | `?saved=` restore fails silently if id/type mismatch | `use-calculator-session.ts:25-38` | Toast “Saved calculation not found” |
@@ -201,7 +201,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | Calculator trip `passengers: "2"` | Magic default | Don’t count as user input — **done** (#20 open) |
 | Calculator results currency | **Hardcoded RON** | Pass settings currency — **done** (#11) |
 | Calculator catalog / hub hint | Config constants | Keep; replace ⭐ emoji — **done** (#18 open) |
-| APP_VERSION / APP_NAME duplication | Duplicated | Single module — **done** (this PR) |
+| APP_VERSION / APP_NAME duplication | Duplicated | Single module — **done** (#22) |
 | Nav labels | Config constants | Keep as named constants |
 
 ---
@@ -212,7 +212,7 @@ Global (other areas):
 
 1. **Cars detail — real stats from fuel log** (high; fake data) → branch area: `cars` detail — **done** (#8)  
 2. **Settings About links + accent honesty** (med; fake URLs / coming-soon clutter) — **done** (#9)  
-2b. **APP_VERSION / APP_NAME single source** — **done** (this PR; `lib/constants/app.ts`)
+2b. **APP_VERSION / APP_NAME single source** — **done** (#22; `lib/constants/app.ts`)
 
 **Statistics / Insights / Calculators only** (this deep-dive):
 
@@ -222,9 +222,9 @@ Global (other areas):
 
 6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook  
 7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify — **date/pie/htmlFor done**; locale unify still open (#11)  
-8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price (**prefill done**); settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate”  
+8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price (**prefill done**); settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate” — **overflow/Duplicate/hub star done**; units suffixes still open (also #11)  
+9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text — **placeholder done**  
 
-9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text  
 10. **Nav More icon / AuthGate language** (low; outside these three areas)
 
 After each merge, tick the item here and in `docs/roadmap.md`.

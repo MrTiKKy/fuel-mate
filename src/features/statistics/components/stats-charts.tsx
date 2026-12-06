@@ -9,6 +9,7 @@ import {
   Cell,
   Line,
   LineChart,
+  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -193,7 +194,13 @@ export function StatsCharts({
       <ChartCard
         title="Cost distribution"
         description="Fuel cost by vehicle"
-        empty={costByVehicle.length === 0}
+        empty={costByVehicle.length < 2}
+        emptyMessage={
+          costByVehicle.length === 1
+            ? "Add another vehicle with fuel to compare"
+            : "Not enough data yet"
+        }
+        aria-label="Fuel cost by vehicle"
       >
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -212,6 +219,11 @@ export function StatsCharts({
                 />
               ))}
             </Pie>
+            <Legend
+              verticalAlign="bottom"
+              height={28}
+              wrapperStyle={{ fontSize: 11 }}
+            />
             <Tooltip
               contentStyle={tooltipStyle}
               formatter={(value, name) => [

@@ -9,6 +9,7 @@ type ChartCardProps = {
   className?: string;
   empty?: boolean;
   emptyMessage?: string;
+  "aria-label"?: string;
 };
 
 export function ChartCard({
@@ -18,6 +19,7 @@ export function ChartCard({
   className,
   empty,
   emptyMessage = "Not enough data yet",
+  "aria-label": ariaLabel,
 }: ChartCardProps) {
   return (
     <div
@@ -26,6 +28,7 @@ export function ChartCard({
         "animate-[slide-up_0.4s_cubic-bezier(0.16,1,0.3,1)]",
         className,
       )}
+      aria-label={ariaLabel ?? title}
     >
       <div className="mb-4">
         <h3 className="text-sm font-semibold tracking-tight">{title}</h3>

@@ -41,20 +41,20 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Real usage.** First visit → signup/login **or** “Continue on this device” → use app on IndexedDB. Later, Settings → Sign in → migrate (merge / cloud / local conflict UI) → `data-mode = cloud` → ongoing push.
 
-**Current state.** Auth.js Credentials + JWT; guest flag + local data-mode; English AuthGate (PR #14). Conflict strategies implemented. `/auth` redirects to `/` (gate owns UI).
+**Current state.** Auth.js Credentials + JWT; guest flag + local data-mode; English AuthGate (PR #14). Conflict strategies implemented. `/auth` redirects to `/` with a short loading card (no blank flash). Client validation + plain-language guest/migrate copy (this Ideal-fit PR).
 
 **Gaps / bugs / missing.**
 - No email verification, rate limiting, or recovery (Needs Andi for paid email/OAuth).
-- Password `minLength={6}` with weak visible policy hint.
-- `/auth` blank flash while redirecting.
-- Labels/`htmlFor` a11y gaps on gate fields (partially improved).
-- Migrate conflict copy can still feel technical for non-dev users.
+- ~~Password policy hint / field errors weak~~ — **done:** shared `credentials-validation` + inline field errors (`aria-invalid` / `aria-describedby`).
+- ~~`/auth` blank flash~~ — **done.**
+- ~~Labels/`htmlFor` a11y gaps~~ — **done** on gate fields (error/hint wiring).
+- ~~Migrate conflict copy technical~~ — **done:** plain-language Keep both / Prefer cloud / Prefer this device.
 
-**Confusing UX.** Guest vs cloud mental model is easy to miss until Settings; migrate jargon (“idempotent”, IndexedDB) in conflict UI.
+**Confusing UX.** Guest vs account paths clearer on the gate + Settings; paid recovery/OAuth still out of scope.
 
 **Hardcoded / fake.** None for demo accounts. Placeholders (`Alex`, `you@email.com`) are form UX only.
 
-**Ideal fit.** Crystal-clear primary paths: Guest (device-only) vs Account (sync). Plain-language migrate consequences; progress + error for hydrate/migrate; accessible form fields; never brick the app when Neon env is missing in guest mode (already the intent).
+**Ideal fit.** ~~Crystal-clear Guest vs Account; plain migrate consequences; accessible fields~~ — **done** for code-side UX. Still never brick guest mode when Neon env is missing (intent unchanged). Email verify / OAuth → Needs Andi.
 
 ---
 
@@ -388,11 +388,12 @@ Each section: purpose → user need → real usage → current state → gaps �
 Ordered for **user trust first**, then polish. Prefer small PRs. Skip paid/Vercel/env/secrets/destructive DB.
 
 1. ~~**Surface load errors + retry** on Dashboard, Statistics, Fuel, Service, Documents, Cars~~ — **done** (shared `LoadErrorState`; list pages). Detail-route errors still optional follow-up.
-2. **Statistics honesty leftovers** — rename/clarify Stats “Insights” vs `/insights` (“No station” done in #16).
-3. **Land / finish in-flight UI polish PRs** (#15–22) without expanding scope.
-4. **Calculators honesty** — prefill from active car; inline validation; toolbar/Duplicate naming; hub emoji → Lucide (if not merged).
-5. **Insights actionability** — unlock progress + CTAs; deep links on cards; shared threshold constants (if not merged).
-6. **Keyboard / Link semantics** on Fuel, Service, Cars list cards.
+2. ~~**Auth UX (code-side)** — clearer validation/errors/guest + migrate copy; `/auth` loading~~ — **done** (this PR). No OAuth/email verification.
+3. **Statistics honesty leftovers** — rename/clarify Stats “Insights” vs `/insights` (“No station” done in #16).
+4. **Land / finish in-flight UI polish PRs** (#15–22) without expanding scope.
+5. **Calculators honesty** — prefill from active car; inline validation; toolbar/Duplicate naming; hub emoji → Lucide (if not merged).
+6. **Insights actionability** — unlock progress + CTAs; deep links on cards; shared threshold constants (if not merged).
+7. **Keyboard / Link semantics** on Fuel, Service, Cars list cards.
 7. **Settings honesty** — notification copy vs reality; Licenses row (APP_VERSION unified in #22).
 8. **Filtered-empty vs true-empty** on Service (and similar lists).
 9. **Shell a11y** — allow zoom; aria-hidden on decorative nav icons.

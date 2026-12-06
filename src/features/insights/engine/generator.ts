@@ -6,14 +6,18 @@ import type {
 } from "@/features/insights/engine/types";
 import type { InsightsUnlockStatus } from "@/types";
 
-const MIN_MONTHS = 3;
-const MIN_EXPENSES = 10;
-const MIN_FUEL = 10;
+/** Shared unlock thresholds — keep UI copy in sync with evaluateUnlockStatus. */
+export const INSIGHTS_UNLOCK_THRESHOLDS = {
+  minMonths: 3,
+  minExpenses: 10,
+  minFuel: 10,
+} as const;
 
 export function evaluateUnlockStatus(
   ctx: InsightContext,
 ): InsightsUnlockStatus {
   const fuelEntries = ctx.fuelEntries.length;
+  // Expenses = fuel + service only (documents do not count toward unlock).
   const expenses = fuelEntries + ctx.serviceRecords.length;
 
   const timestamps = [
@@ -32,9 +36,9 @@ export function evaluateUnlockStatus(
   }
 
   const unlocked =
-    monthsOfData >= MIN_MONTHS ||
-    expenses >= MIN_EXPENSES ||
-    fuelEntries >= MIN_FUEL;
+    monthsOfData >= INSIGHTS_UNLOCK_THRESHOLDS.minMonths ||
+    expenses >= INSIGHTS_UNLOCK_THRESHOLDS.minExpenses ||
+    fuelEntries >= INSIGHTS_UNLOCK_THRESHOLDS.minFuel;
 
   return {
     unlocked,

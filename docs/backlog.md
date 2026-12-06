@@ -9,7 +9,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 | Item | Why Andi |
 | --- | --- |
 | Set Vercel env: `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL` | Hosting / secrets — production auth + Neon will not work until set |
-| Confirm/set `USE_CLOUD_DB` on Vercel (or remove from docs if unused) | Env var; code does not read it today |
+| Optional: delete leftover `USE_CLOUD_DB` on Vercel if present | Docs no longer define the flag (ADR 0006); agents must not touch Vercel env |
 | Neon project / connection string access if rotated | External account + secret |
 | Any custom domain or Vercel plan/add-on | Domain / paid / hosting settings |
 | Optional CI secrets for live Neon integration tests | Secrets in GitHub/Vercel |
@@ -18,7 +18,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 
 - [x] **Cloud delete sync** — ongoing push sends `pruneMissing: true` (ADR 0002). One-time Unește remains union. Follow-up: QA with live Neon (Needs Andi secrets).
 - [x] **Cloud push failure UX + debounce** — ADR 0003 (toast + Retry, offline skip, ~800ms debounce). Durable outbox still open.
-- [ ] **Wire or remove `USE_CLOUD_DB` in code** — documented flag with no runtime effect; AuthGate always enforces account + cloud path. (Vercel env change still Needs Andi if kept.)
+- [x] **Remove unused `USE_CLOUD_DB`** — ADR 0006: docs/example env only; guest/`data-mode` remains the local vs cloud control. Optional Vercel key cleanup → Needs Andi.
 - [ ] **Incremental sync API** — full-dump transport remains (now debounced); no per-entity CRUD routes yet.
 - [ ] **Durable offline outbox** — survive reload while offline; beyond in-memory debounce queue.
 - [ ] **Document attachments in cloud** — `document_files` / hydrate path is MVP; blob size and round-trip need a deliberate design (prefer free/in-repo options; paid blob providers → Needs Andi).

@@ -8,19 +8,25 @@
 
 ---
 
-## Slice 5 — PWA re-enable (Node 20) — current
+## Slice 5 — PWA re-enable (Node 20) — shipped
+
+ADR 0005 · [#5](https://github.com/MrTiKKy/fuel-mate/pull/5)
+
+---
+
+## Slice 6 — Remove unused `USE_CLOUD_DB` — current
 
 **Date:** 2026-12-06  
-**Problem:** `@ducanh2912/next-pwa` was commented out after Node 24 config-load hangs. Manifest + `/offline` remain; users cannot install / get SW caching in production.
+**Problem:** `USE_CLOUD_DB` appears in `.env.example` / README but no runtime code reads it. Guest-local + `data-mode` already gate device-only vs cloud (ADR 0004).
 
 ### Options
 
 | Option | Impact | Scope | Rank |
 | --- | --- | --- | --- |
-| **Re-enable existing next-pwa; disable in `development`** | High for install/offline shell | Small | **1** |
-| Migrate to Serwist now | Cleaner long-term | Medium rewrite | Later |
-| Skip PWA; docs-only | Low | Tiny | Rejected |
+| **Remove from docs/example env; keep guest/`data-mode`** | Clears dead weight; no behavior change | Tiny | **1** |
+| Wire flag into AuthGate / push | Duplicate control plane; risks confusion | Small–medium | Rejected |
+| Leave documented but unused | Continues misleading setup | None | Rejected |
 
 ### Recommendation
 
-Ship ADR 0005: wrap config with `withPWAInit`, disable only in development, fallback document `/offline`. Verify `next build` on Node 20/22 emits SW. Also fix ADR 0004 follow-up: restore `data-mode=cloud` when an already-migrated user hydrates after guest.
+Ship ADR 0006: delete the flag from docs only. Do not touch Vercel env; park optional leftover-key delete under Needs Andi.

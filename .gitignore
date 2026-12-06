@@ -38,3 +38,10 @@ next-env.d.ts
 
 # Vercel
 .vercel
+
+# Tests
+coverage
+playwright-report
+test-results
+blob-report
+.playwright

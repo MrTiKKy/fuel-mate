@@ -123,9 +123,9 @@ Each section: purpose → user need → real usage → current state → gaps �
 - History truncates (e.g. 12) without “show more.”
 - Overview card count can leave awkward grid rows; some locale hardcodes may remain.
 
-**Confusing UX.** “Insights” on Stats vs full Insights product. “No station” looks like missing data quality.
+**Confusing UX.** “Insights” on Stats vs full Insights product — naming collision remains.
 
-**Hardcoded / fake.** Charts **real**. “No station” line is **misleading chrome**. Currency defaults largely fixed; re-audit any leftover RON/`en-US`.
+**Hardcoded / fake.** Charts **real**. Station line honesty fixed in #16. Currency defaults largely fixed; re-audit any leftover RON/`en-US`.
 
 **Ideal fit.** Error+retry; omit station when absent; rename Highlights or deep-link to Insights; Settings locale/units everywhere; expandable history; clear empty vs filtered-empty.
 

@@ -71,7 +71,9 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 | Sev | Issue | Fix |
 | --- | --- | --- |
-| med | Summary / monthly cards hardcode `L/100km` and `"en-US"` | Use settings-aware formatters |
+| med | Summary / monthly cards hardcode `L/100km` and `"en-US"` | Use settings-aware formatters (partial via `useFormatters`) |
+| med | ~~Duplicate Summary + Monthly overview~~ | **Done** — single Summary (overall + this month) |
+| med | ~~“Manage Cars” → `/cars` list~~ | **Done** — → `/cars/[id]` for active car |
 | low | Good empty states (no cars / no fuel / no activity); skeleton + PTR | Keep |
 | low | Quick actions grid 2×2 fine on mobile; desktop still 2-col in content column | Optional 4-col on wide |
 | low | Reminder / documents / insights sections depend on real IDB — OK | — |

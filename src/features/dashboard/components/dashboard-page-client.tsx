@@ -139,7 +139,7 @@ export function DashboardPageClient() {
                 <section className="space-y-3">
                   <SectionHeader
                     title="Summary"
-                    description="Live from your fuel log"
+                    description="Overall averages and this month — live from your fuel log"
                   />
                   <div className="grid grid-cols-2 gap-3">
                     <SummaryCard
@@ -175,10 +175,14 @@ export function DashboardPageClient() {
                       icon={Route}
                     />
                     <SummaryCard
+                      label="Volume"
+                      value={fmt.volume(monthlyStats.totalLiters)}
+                      hint="This month"
+                    />
+                    <SummaryCard
                       label="Fuel entries"
                       value={fmt.number(entryCount, 0)}
                       hint="This vehicle"
-                      className="col-span-2 sm:col-span-1"
                     />
                   </div>
                 </section>
@@ -195,37 +199,6 @@ export function DashboardPageClient() {
                 <section className="space-y-3">
                   <SectionHeader title="Current vehicle" />
                   <VehicleCard car={activeCar} />
-                </section>
-              ) : null}
-
-              {hasFuel ? (
-                <section className="space-y-3">
-                  <SectionHeader
-                    title="Monthly overview"
-                    description="Current month only"
-                  />
-                  <div className="grid grid-cols-2 gap-3">
-                    <SummaryCard
-                      label="Fuel cost"
-                      value={fmt.money(monthlyStats.totalFuelCost)}
-                    />
-                    <SummaryCard
-                      label="Distance"
-                      value={fmt.distance(monthlyStats.distanceTravelled)}
-                    />
-                    <SummaryCard
-                      label="Volume"
-                      value={fmt.volume(monthlyStats.totalLiters)}
-                    />
-                    <SummaryCard
-                      label="Avg. consumption"
-                      value={
-                        monthlyStats.averageConsumption > 0
-                          ? fmt.consumption(monthlyStats.averageConsumption)
-                          : "—"
-                      }
-                    />
-                  </div>
                 </section>
               ) : null}
 

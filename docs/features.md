@@ -20,12 +20,12 @@ Each section: purpose → user need → real usage → current state → gaps �
 **Current state.** IndexedDB-backed via `useDashboard` / `buildDashboardSnapshot`. Empty states for no cars / no fuel / no activity are solid. Pull-to-refresh, skeletons, ReminderBoard + documents + insights sections use real data. Currency partially wired via shared formatters / `useCurrency` on some cards.
 
 **Gaps / bugs / missing.**
-- ~~Hook exposes `error`, but the page never renders it~~ — **done:** shared `LoadErrorState` + Retry on Dashboard list load.
-- Summary vs “Monthly overview” can duplicate the same fuel cost / distance / avg consumption.
+- ~~Hook exposes `error`, but the page never renders it~~ — **done:** shared `LoadErrorState` + Retry on Dashboard list load (#25).
+- ~~Summary vs “Monthly overview” duplicate fuel cost / distance / avg~~ — **done:** one Summary (overall + this month, labeled); Monthly overview removed.
 - Insights unlock copy historically hardcodes thresholds; prefer shared constants + progress (insights open PRs / dashboard section).
-- Greeting emoji and uneven 5-KPI grid remain polish nits.
+- Greeting emoji and KPI grid remain polish nits.
 
-**Confusing UX.** “Manage Cars” on the current-vehicle card goes to the list, not the car detail. Two nearly identical monthly/summary blocks after the user has fuel data.
+**Confusing UX.** ~~“Manage Cars” went to the cars list~~ — **done:** CTA → `/cars/[id]` for the active vehicle.
 
 **Hardcoded / fake.** KPIs are **real** from IDB — not mock. Locale/`L/100km` labels still appear hardcoded in places despite Settings units.
 

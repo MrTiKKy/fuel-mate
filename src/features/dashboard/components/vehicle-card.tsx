@@ -68,7 +68,7 @@ export function VehicleCard({ car, className }: VehicleCardProps) {
         variant="secondary"
         className="mt-5 h-11 w-full rounded-xl"
       >
-        <Link href="/cars">Manage Cars</Link>
+        <Link href={`/cars/${car.id}`}>Manage Cars</Link>
       </Button>
     </div>
   );

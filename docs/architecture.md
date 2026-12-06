@@ -22,7 +22,7 @@ The interactive app is **IndexedDB-first**. After login and successful migration
 ## Frontend
 
 - **Next.js 15 App Router** under `src/app/` (dashboard, cars, fuel, service, documents, calculators, statistics, insights, settings, auth, offline).
-- **Root layout** wraps the tree with Theme → Auth session → **AuthGate** → settings → `AppShell`. Unauthenticated users never reach feature pages; they see login/signup inside `AuthGate`.
+- **Root layout** wraps the tree with Theme → Auth session → **AuthGate** → settings → `AppShell`. Unauthenticated users see login/signup, or may choose **Continuă pe dispozitiv** (guest-local IndexedDB only, ADR 0004). Cloud hydrate/migrate still requires Auth.js.
 - **Feature modules** in `src/features/*` own hooks, repositories, and page clients. Shared chrome and shadcn primitives live in `src/components/`.
 - Branding constants: `APP_NAME = "Garage+"` in `src/lib/constants/navigation.ts`. Package name: `garage-plus`.
 
@@ -90,7 +90,7 @@ There is **no** incremental row API yet; cloud deletes for ongoing sync are hand
 6. **PWA disabled** while package and manifest icons remain — offline story is incomplete relative to marketing copy.
 7. **Credentials auth** with no email verification, rate limiting, or account recovery flows.
 8. **Health endpoint is unauthenticated** — fine for smoke checks, but exposes DB connectivity status.
-9. **AuthGate blocks the whole app** — no guest/demo mode; any missing Vercel env bricks production UX.
+9. **~~AuthGate blocks the whole app~~ (ADR 0004).** Guest-local entry works without Neon. Cloud sync still needs env/account (Needs Andi for production Vercel vars).
 10. **No automated tests existed** prior to agent-team setup (added minimal Vitest + Playwright + CI separately).
 
 ## Intentional non-goals of this document

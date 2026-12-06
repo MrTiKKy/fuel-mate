@@ -92,3 +92,22 @@ export function getDataMode(): "local" | "cloud" {
   if (localStorage.getItem("garage-plus:data-mode") === "cloud") return "cloud";
   return "local";
 }
+
+/** Opt-in device-only use without Auth.js session (ADR 0004). */
+export const GUEST_LOCAL_KEY = "garage-plus:guest-local";
+
+export function isGuestLocal(): boolean {
+  if (typeof window === "undefined") return false;
+  return localStorage.getItem(GUEST_LOCAL_KEY) === "1";
+}
+
+/** Enter IndexedDB-only mode; does not touch cloud or wipe local data. */
+export function enableGuestLocal(): void {
+  localStorage.setItem(GUEST_LOCAL_KEY, "1");
+  localStorage.setItem("garage-plus:data-mode", "local");
+}
+
+/** Leave guest mode so AuthGate can show sign-in / migrate again. */
+export function clearGuestLocal(): void {
+  localStorage.removeItem(GUEST_LOCAL_KEY);
+}

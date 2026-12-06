@@ -25,7 +25,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 - [ ] **Re-enable PWA carefully** — `@ducanh2912/next-pwa` disabled in `next.config.ts` (Node 24 hang history); revisit on Node 20 only.
 - [ ] **Prisma as source of truth or retire it** — `prisma/schema.prisma` is reference-only; drift vs Neon SQL editor is likely. Prefer additive SQL only; never destructive live migrate.
 - [ ] **Auth hardening (code-side)** — validation, clearer errors, client UX. Email verification / OAuth / paid email providers → Needs Andi.
-- [ ] **Guest / offline-first entry** — README still describes local IndexedDB use, but AuthGate requires an account before the shell.
+- [x] **Guest / offline-first entry** — ADR 0004: Continuă pe dispozitiv + Settings sign-in CTA; README/About aligned.
 - [ ] **Expand tests beyond smoke** — migrate/auth coverage without live Neon where possible; live DB jobs need Andi secrets.
 
 ## Agent-team process (meta)

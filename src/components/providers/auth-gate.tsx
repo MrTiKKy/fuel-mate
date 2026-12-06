@@ -10,7 +10,10 @@ import { Label } from "@/components/ui/label";
 import { APP_NAME } from "@/lib/constants/navigation";
 import { cn } from "@/lib/utils";
 import {
+  clearGuestLocal,
   collectLocalMigratePayload,
+  enableGuestLocal,
+  isGuestLocal,
   isMigrationCompleted,
   markMigrationCompleted,
 } from "@/features/auth/local-migrate";
@@ -50,13 +53,16 @@ export function AuthGate({ children }: AuthGateProps) {
       return;
     }
     if (status === "unauthenticated") {
-      setPhase("auth");
+      setPhase(isGuestLocal() ? "ready" : "auth");
       return;
     }
     if (!userId) {
-      setPhase("auth");
+      setPhase(isGuestLocal() ? "ready" : "auth");
       return;
     }
+
+    // Authenticated session supersedes guest-local opt-in.
+    clearGuestLocal();
 
     let cancelled = false;
 
@@ -174,7 +180,7 @@ export function AuthGate({ children }: AuthGateProps) {
           <div>
             <p className="text-sm font-semibold tracking-tight">{APP_NAME}</p>
             <p className="text-xs text-muted-foreground">
-              Cont necesar pentru datele din cloud
+              Cloud sync optional · IndexedDB pe dispozitiv
             </p>
           </div>
         </div>
@@ -192,7 +198,8 @@ export function AuthGate({ children }: AuthGateProps) {
             <div>
               <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                După login, datele locale se mută în Neon pe contul tău.
+                Contul sincronizează datele în Neon. Poți continua doar pe
+                acest dispozitiv, fără cont.
               </p>
             </div>
 
@@ -262,6 +269,32 @@ export function AuthGate({ children }: AuthGateProps) {
                 ? "Ai deja cont? Autentifică-te"
                 : "Nu ai cont? Înregistrează-te"}
             </button>
+
+            <div className="relative py-1">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border/60" />
+              </div>
+              <div className="relative flex justify-center text-[10px] uppercase tracking-wide">
+                <span className="bg-card px-2 text-muted-foreground">sau</span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11 w-full rounded-2xl"
+              onClick={() => {
+                enableGuestLocal();
+                setError(null);
+                setPhase("ready");
+              }}
+            >
+              Continuă pe dispozitiv
+            </Button>
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Datele rămân în IndexedDB pe acest browser. Poți crea un cont
+              ulterior din Setări pentru sync cloud.
+            </p>
           </form>
         ) : null}
 

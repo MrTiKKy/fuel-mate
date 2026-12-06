@@ -1,44 +1,41 @@
-# Research — first polish slice (post-setup)
+# Research — polish slices
+
+## Slice 1 — Cloud delete sync (shipped #2)
 
 **Date:** 2026-12-06  
-**Goal:** Rank backlog gaps for the smallest high-impact product fix toward a complete/polished Garage+.
+See git history / ADR 0002. Ranked #1; shipped `pruneMissing` on ongoing push.
 
-## Candidates (from `docs/backlog.md`)
+---
 
-| Gap | User impact | Code scope | Needs Andi? | Rank |
-| --- | --- | --- | --- | --- |
-| **Cloud delete sync** | High — deleted cars/fuel/etc. come back after hydrate | Small — extend migrate push | No | **1** |
-| Incremental sync API | High long-term (perf/races) | Large rewrite | No | Later |
-| Guest / offline entry | Medium UX clarity | Medium (AuthGate redesign) | No | Later |
-| Wire/remove `USE_CLOUD_DB` | Low confusion | Tiny code + docs | Env cleanup → Andi if Vercel | Later |
-| Document attachments cloud | Medium | Medium + storage design | Paid blob → Andi | Later |
-| PWA re-enable | Medium offline story | Config risk (prior hang) | No | Later |
-| Auth hardening (code) | Medium | Medium | Email/OAuth → Andi | Later |
+## Slice 2 — Sync reliability (failure UX + chatter) — current
 
-## Problem (rank 1) — cloud delete sync
+**Date:** 2026-12-06  
+**Roadmap item:** Sync reliability / incremental API
 
-**Today:** Repositories write IndexedDB then call `maybePushLocalToCloud()`, which POSTs a **full dump** to `/api/migrate` with `strategy: "merge"`. Server **upserts** rows only. Local deletes leave Neon orphans. On next login/hydrate (`hydrateIndexedDbFromCloud`), orphans reappear.
+### Sub-options
 
-**Why not tombstones / per-row DELETE APIs yet:** Larger design (schema or many routes). Standing rules prefer small scoped PRs and additive changes. Full-dump sync already sends the complete local truth for ongoing cloud mode — pruning missing IDs is the natural mirror operation.
+| Option | Impact | Scope | Rank |
+| --- | --- | --- | --- |
+| **Visible push failure + Retry** | High — silent `console.error` today hides sync loss | Small | **1a** |
+| **Debounce / coalesce dumps** | Medium — fewer full POSTs on rapid edits | Small | **1b** |
+| Incremental per-entity CRUD API | High long-term | Large rewrite | Later |
+| Offline queue with durable outbox | High | Medium–large | Later |
 
-**Critical nuance:** Initial conflict **Unește (`merge`)** means *union* (keep cloud-only rows + upsert local). Ongoing sync after hydrate means *local dump is source of truth* — missing IDs are intentional deletes. Therefore prune must be **opt-in**, not tied blindly to `strategy: "merge"`.
+### Problem
 
-## Recommended approach
+`maybePushLocalToCloud()` fires a full dump on every repository write. Failures only `console.error`. Users see local success toasts while Neon can diverge (including after pruneMissing — a failed push leaves cloud stale). Rapid FAB/form saves stampede the migrate endpoint.
 
-1. Add optional `pruneMissing: boolean` (default `false`) on migrate payload.
-2. Set `pruneMissing: true` only from `maybePushLocalToCloud()` (post-hydrate cloud mode writes).
-3. After upserts, for that user only, `DELETE` domain rows whose ids are not in the payload (FK-safe order). Never touch other users’ rows.
-4. Leave AuthGate one-time strategies (`merge` / `cloud` / `local`) with `pruneMissing` unset/false so Unește does not wipe cloud-only data.
-5. Unit-test pure ID-diff helpers; no live Neon required in CI.
+### Recommendation (this PR)
 
-## Out of scope for this slice
+Ship **1a + 1b** together as one scoped change:
 
-- Replacing full-dump with incremental CRUD
-- Schema migrations / paid storage
-- Vercel env changes
-- Guest mode / PWA
+1. Debounce scheduled pushes (~800ms) so bursts collapse to one dump.
+2. Keep the serial promise queue after debounce for ordering.
+3. On HTTP/network failure: Sonner error toast with **Retry** (reuses existing toast stack).
+4. If `navigator.onLine === false`, skip fetch and toast once (avoid hammering).
 
-## Open questions (non-blocking)
+**Defer:** incremental CRUD API, durable offline outbox, transactional upsert+prune.
 
-- Should conflict strategy `local` eventually prune cloud-only rows? UI copy today says overwrite fields, not “replace dataset” — keep prune off for now.
-- document_files hydrate completeness remains a separate MVP gap.
+### Needs Andi
+
+None for this slice. Live Neon verification of push/retry remains optional Needs Andi later.

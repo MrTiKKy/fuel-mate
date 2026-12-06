@@ -75,14 +75,3 @@ export function exportStatisticsCsv(entries: FuelEntry[]) {
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
   downloadBlob(`garage-plus-fuel-${Date.now()}.csv`, blob);
 }
-
-/** PDF export placeholder — generation not implemented yet */
-export function exportStatisticsPdfPlaceholder(): {
-  ok: false;
-  message: string;
-} {
-  return {
-    ok: false,
-    message: "PDF export is coming soon.",
-  };
-}

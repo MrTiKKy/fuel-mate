@@ -19,8 +19,8 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 
 ### Trust / honesty (priority — see features.md)
 
-- [ ] **Surface load errors + retry** — Dashboard, Statistics, Fuel, Service, Documents, Cars (hooks often expose `error`; pages omit it).
-- [ ] **Statistics “No station”** — `series.ts` always maps `station: undefined`; omit when absent / map `fuelStation`.
+- [x] **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages (this PR; Statistics started in #16). Detail-route errors optional follow-up.
+- [x] **Statistics “No station”** — map `fuelStation` / omit when absent (#16).
 - [ ] **Stats “Insights” vs `/insights`** — rename Highlights or deep-link; avoid two engines confusing users.
 - [ ] **Finish in-flight polish PRs** — calculators prefill/validation/shell, insights locked UX, APP_VERSION unification, etc. (#15–22); no new UI slices until product docs land.
 - [ ] **List keyboard / Link semantics** — Fuel, Service, Cars cards.

@@ -10,6 +10,7 @@ import {
   Route,
   Wrench,
 } from "lucide-react";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { Button } from "@/components/ui/button";
 import { ActivityCard } from "@/features/dashboard/components/activity-card";
@@ -43,7 +44,9 @@ export function DashboardPageClient() {
     missingDocumentTypes,
     isLoading,
     isRefreshing,
+    error,
     refresh,
+    reload,
   } = useDashboard();
   const {
     unlock,
@@ -68,7 +71,15 @@ export function DashboardPageClient() {
         <PageContainer className="space-y-7 pb-8">
           {isLoading ? <DashboardSkeleton /> : null}
 
-          {!isLoading && !hasCars ? (
+          {!isLoading && error ? (
+            <LoadErrorState
+              message={error}
+              onRetry={() => void reload()}
+              isRetrying={isLoading}
+            />
+          ) : null}
+
+          {!isLoading && !error && !hasCars ? (
             <EmptyState
               icon={Car}
               title="Add your first vehicle to begin."
@@ -81,7 +92,7 @@ export function DashboardPageClient() {
             />
           ) : null}
 
-          {!isLoading && hasCars ? (
+          {!isLoading && !error && hasCars ? (
             <>
               <section className="space-y-3">
                 <SectionHeader title="Quick actions" />

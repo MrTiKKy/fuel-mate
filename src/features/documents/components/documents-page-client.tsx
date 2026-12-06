@@ -5,6 +5,7 @@ import { FileText } from "lucide-react";
 import Link from "next/link";
 import { AppHeader } from "@/components/layout/app-header";
 import { EmptyState } from "@/components/shared/empty-state";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +34,8 @@ export function DocumentsPageClient() {
     filters,
     updateFilters,
     isLoading,
+    error,
+    refresh,
     createDocument,
   } = useDocuments();
 
@@ -66,7 +69,15 @@ export function DocumentsPageClient() {
         subtitle="Your digital garage vault"
       />
       <PageContainer className="space-y-5 pb-24">
-        {cars.length === 0 ? (
+        {!isLoading && error ? (
+          <LoadErrorState
+            message={error}
+            onRetry={() => void refresh()}
+            isRetrying={isLoading}
+          />
+        ) : null}
+
+        {!error && cars.length === 0 ? (
           <EmptyState
             icon={FileText}
             title="Add a vehicle first"
@@ -77,7 +88,9 @@ export function DocumentsPageClient() {
               </Button>
             }
           />
-        ) : (
+        ) : null}
+
+        {!error && cars.length > 0 ? (
           <>
             <div className="space-y-3 rounded-3xl border border-border/60 bg-card/80 p-4">
               <Input
@@ -194,10 +207,10 @@ export function DocumentsPageClient() {
               </div>
             ) : null}
           </>
-        )}
+        ) : null}
       </PageContainer>
 
-      {cars.length > 0 ? (
+      {!error && cars.length > 0 ? (
         <DocumentsFab onClick={() => setSheetOpen(true)} />
       ) : null}
 

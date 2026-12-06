@@ -13,6 +13,7 @@ import { AppHeader } from "@/components/layout/app-header";
 import { PageContainer } from "@/components/shared/page-container";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { SectionHeader } from "@/features/dashboard/components/section-header";
 import { InsightsList } from "@/features/statistics/components/insights-list";
 import { StatsDetails } from "@/features/statistics/components/stats-details";
@@ -73,7 +74,7 @@ export function StatisticsPageClient() {
           isLoading
             ? "Loading analytics…"
             : error
-              ? "Couldn’t load analytics"
+              ? "Couldn't load analytics"
               : hasFilteredFuel
                 ? `${summary.stops} stop${summary.stops === 1 ? "" : "s"} in range`
                 : "Insights from your driving data"
@@ -84,19 +85,10 @@ export function StatisticsPageClient() {
         {isLoading ? <StatsSkeleton /> : null}
 
         {!isLoading && error ? (
-          <EmptyState
-            icon={BarChart3}
-            title="Couldn't load statistics"
-            description={error}
-            action={
-              <Button
-                type="button"
-                className="h-11 rounded-xl px-5"
-                onClick={() => void refresh()}
-              >
-                Retry
-              </Button>
-            }
+          <LoadErrorState
+            message={error}
+            onRetry={() => void refresh()}
+            isRetrying={isLoading}
           />
         ) : null}
 

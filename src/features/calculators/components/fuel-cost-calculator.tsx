@@ -29,7 +29,9 @@ export function FuelCostCalculator() {
     activeSavedId,
     activeSavedName,
     markSaved,
-  } = useCalculatorSession("fuel-cost", INITIAL);
+  } = useCalculatorSession("fuel-cost", INITIAL, {
+    prefill: { consumption: "consumption", fuelPrice: "fuelPrice" },
+  });
 
   const results = useMemo(() => {
     const distance = parsePositiveRequired(values.distance);

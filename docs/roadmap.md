@@ -18,8 +18,8 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
    4. Settings-aware units/formatters (dashboard / fuel / stats / insights)
    5. Shell — More nav icon (`#backup` id already present)
    6. a11y labels on filter selects
-   7. Calculators prefill from active car / units
-   8. AuthGate language consistency
+   7. Calculators prefill from active car (**prefill PR**) / units + overflow still open
+   8. AuthGate language consistency (PR #14)
 2. **Incremental sync API** — deferred until UI polish tranche progresses (Andi direction).
 3. **Durable offline outbox** — survive reload while offline.
 

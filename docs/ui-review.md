@@ -157,7 +157,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | --- | --- | --- | --- |
 | **high** | `formatCalcCurrency` hardcodes `currency = "RON"` / `locale = "ro-RO"` — all calculator results ignore Settings | `utils.ts:139-149`; every `*calculator.tsx` result row | Accept currency from `useCurrency()` (or format via shared formatters) |
 | **high** | Trip split `passengers: "2"` makes `hasInput` always true → Reset always enabled; empty trip still “dirty” | `trip-split-calculator.tsx:14-17,29`, `use-calculator-fields.ts:18-21` | Default passengers `""` or exclude default-only fields from `hasInput` |
-| **med** | No prefill from active car (tank capacity, avg consumption, last price) — empty magic blanks | all `INITIAL` blocks e.g. `fuel-cost-calculator.tsx:15-19`, `tank-fill-calculator.tsx:15-19` | Prefill from active car + recent fuel entry when available |
+| **med** | No prefill from active car (tank capacity, avg consumption, last price) — empty magic blanks | all `INITIAL` blocks e.g. `fuel-cost-calculator.tsx:15-19`, `tank-fill-calculator.tsx:15-19` | Prefill from active car + recent fuel entry when available — **done** (`prefill.ts` + session mapping; skips `?saved=`) |
 | **med** | Input suffixes hardcoded `km` / `L` / `L/100km` / `/L` (no currency symbol on price) | e.g. `fuel-cost-calculator.tsx:77-97`, `tank-fill-calculator.tsx:82-103` | Settings-aware units; price suffix `${currency}/L` |
 | **med** | Results toolbar Save/Reset/Copy can overflow narrow widths (`w-[5.75rem]` Save) | `calculator-shell.tsx:150-193` | Icon-only under `sm`, or wrap actions under title |
 | **med** | Saved card action **“Copy”** duplicates the calculation; shell **Copy** writes clipboard — same word, different verbs | `saved-calculation-card.tsx:100-107` vs `calculator-shell.tsx:180-192` | Rename list action to “Duplicate” |
@@ -218,10 +218,12 @@ Global (other areas):
 
 3. **Currency pass — Statistics + Calculators** (high) — thread `useCurrency()` through stats formatters + `formatCalcCurrency`; stop RON defaults on these screens  
 4. **Statistics honesty** (high/med) — surface load `error`; hide/disable PDF stub; stop “No station” fake line (`series.ts` / `stats-details.tsx`)  
-5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"`  
+5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"` — **mitigated** (`hasInput` diffs Reset baseline; default `2` no longer forces dirty)  
+
 6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook  
 7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify — **date/pie/htmlFor done**; locale unify still open (#11)  
-8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price; settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate”  
+8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price (**prefill done**); settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate”  
+
 9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text  
 10. **Nav More icon / AuthGate language** (low; outside these three areas)
 

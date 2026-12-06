@@ -4,6 +4,12 @@ const isoDate = z.string().optional();
 
 export const migratePayloadSchema = z.object({
   strategy: z.enum(["merge", "cloud", "local"]).default("merge"),
+  /**
+   * When true, after upserts delete this user's Neon rows absent from the dump.
+   * Used by ongoing cloud sync only — not by AuthGate Unește (union) migrate.
+   * See docs/adr/0002-cloud-prune-missing-on-sync.md.
+   */
+  pruneMissing: z.boolean().optional().default(false),
   cars: z.array(z.record(z.unknown())).default([]),
   fuelEntries: z.array(z.record(z.unknown())).default([]),
   serviceRecords: z.array(z.record(z.unknown())).default([]),
@@ -32,6 +38,7 @@ export type MigrateResult = {
   ok: true;
   strategy: MigratePayload["strategy"];
   migratedAt: string;
+  pruneMissing: boolean;
   counts: {
     cars: number;
     fuelEntries: number;
@@ -40,6 +47,14 @@ export type MigrateResult = {
     documentFiles: number;
     savedCalculations: number;
     settings: number;
+  };
+  pruned?: {
+    cars: number;
+    fuelEntries: number;
+    serviceRecords: number;
+    documents: number;
+    documentFiles: number;
+    savedCalculations: number;
   };
 };
 

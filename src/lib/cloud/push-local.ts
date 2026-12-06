@@ -24,6 +24,8 @@ export function maybePushLocalToCloud() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           strategy: "merge",
+          // Local dump is source of truth after AuthGate hydrate (ADR 0002).
+          pruneMissing: true,
           cars: local.cars,
           fuelEntries: local.fuelEntries,
           serviceRecords: local.serviceRecords,

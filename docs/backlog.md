@@ -16,7 +16,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 
 ## Product / platform gaps (agents can design & code)
 
-- [ ] **Cloud delete sync** — local deletes are not removed from Neon (upsert-only migrate). Hydrate can resurrect deleted entities.
+- [x] **Cloud delete sync** — ongoing push sends `pruneMissing: true` (ADR 0002). One-time Unește remains union. Follow-up: QA with live Neon (Needs Andi secrets) + push-failure UX.
 - [ ] **Wire or remove `USE_CLOUD_DB` in code** — documented flag with no runtime effect; AuthGate always enforces account + cloud path. (Vercel env change still Needs Andi if kept.)
 - [ ] **Incremental sync API** — today every write may POST a full IndexedDB dump; no per-entity CRUD routes, no conflict timestamps beyond upsert.
 - [ ] **Document attachments in cloud** — `document_files` / hydrate path is MVP; blob size and round-trip need a deliberate design (prefer free/in-repo options; paid blob providers → Needs Andi).
@@ -29,7 +29,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 ## Agent-team process (meta)
 
 - [x] Document staged roles + standing autonomy in `AGENTS.md`
-- [ ] Research delivers `docs/research.md` for the next roadmap slice (after setup merges)
-- [ ] Architect updates `docs/architecture.md` / ADRs when intentional design changes land
-- [ ] QA expands beyond smoke tests once a product slice is in flight
+- [x] Research delivers `docs/research.md` for cloud delete sync slice
+- [x] Architect ADR 0002 + architecture notes for pruneMissing
+- [ ] QA expands beyond unit prune helpers once slice merges (live Neon = Needs Andi)
 - [ ] Reviewer remains separate from Developer on every PR; merge only with CI + Reviewer

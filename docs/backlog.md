@@ -19,7 +19,9 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 - [x] **Cloud delete sync** — ongoing push sends `pruneMissing: true` (ADR 0002). One-time Unește remains union. Follow-up: QA with live Neon (Needs Andi secrets).
 - [x] **Cloud push failure UX + debounce** — ADR 0003 (toast + Retry, offline skip, ~800ms debounce). Durable outbox still open.
 - [x] **Remove unused `USE_CLOUD_DB`** — ADR 0006: docs/example env only; guest/`data-mode` remains the local vs cloud control. Optional Vercel key cleanup → Needs Andi.
-- [ ] **Incremental sync API** — full-dump transport remains (now debounced); no per-entity CRUD routes yet.
+- [ ] **UI polish (see `docs/ui-review.md`)** — fake car-detail stats, About placeholders, PDF stub, units vs settings, nav/a11y; small PRs.
+- [ ] **Incremental sync API** — deferred behind UI polish; full-dump transport remains (debounced).
+
 - [ ] **Durable offline outbox** — survive reload while offline; beyond in-memory debounce queue.
 - [ ] **Document attachments in cloud** — `document_files` / hydrate path is MVP; blob size and round-trip need a deliberate design (prefer free/in-repo options; paid blob providers → Needs Andi).
 - [x] **Re-enable PWA carefully** — ADR 0005: production builds emit SW; disabled in development. Device QA still recommended.

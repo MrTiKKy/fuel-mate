@@ -10,13 +10,22 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 
 ## Next
 
-1. **Docs/code cleanup** — remove unused `USE_CLOUD_DB` (ADR 0006; optional Vercel key delete → Needs Andi).  
-   Status: in progress (this PR).
-2. **Incremental sync API** — replace full-dump transport when ready (larger follow-up).
+1. **UI polish + real-data pass** — full findings in [`docs/ui-review.md`](./ui-review.md).  
+   Status: review docs PR first; then small fix PRs in this order:
+   1. Cars detail — wire stats from IndexedDB fuel log (remove Placeholder zeros)
+   2. Settings About — real/hide fake GitHub·Website·Privacy; accent honesty
+   3. Statistics — hide PDF export stub
+   4. Settings-aware units/formatters (dashboard / fuel / stats / insights)
+   5. Shell — More nav icon (`#backup` id already present)
+   6. a11y labels on filter selects
+   7. Calculators prefill from active car / units
+   8. AuthGate language consistency
+2. **Incremental sync API** — deferred until UI polish tranche progresses (Andi direction).
 3. **Durable offline outbox** — survive reload while offline.
 
 ## Done
 
+- **Remove unused `USE_CLOUD_DB`** — ADR 0006 ([#6](https://github.com/MrTiKKy/fuel-mate/pull/6), SHA `3701a51`).
 - **PWA re-enable (Node 20)** — ADR 0005 ([#5](https://github.com/MrTiKKy/fuel-mate/pull/5), SHA `f33ec59`).
 - **Guest / offline entry** — ADR 0004 ([#4](https://github.com/MrTiKKy/fuel-mate/pull/4), SHA `f9811f9`).
 - **Cloud push reliability** — ADR 0003 ([#3](https://github.com/MrTiKKy/fuel-mate/pull/3), SHA `b3caf61`).

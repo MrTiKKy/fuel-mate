@@ -77,7 +77,7 @@ export function StatisticsPageClient() {
               ? "Couldn't load analytics"
               : hasFilteredFuel
                 ? `${summary.stops} stop${summary.stops === 1 ? "" : "s"} in range`
-                : "Insights from your driving data"
+                : "Fuel analytics for your range"
         }
       />
 
@@ -182,7 +182,18 @@ export function StatisticsPageClient() {
 
                 {insights.length > 0 ? (
                   <section className="space-y-3">
-                    <SectionHeader title="Insights" />
+                    <SectionHeader
+                      title="Highlights"
+                      description="Quick takeaways from this Stats range — not the full Insights product"
+                      action={
+                        <Link
+                          href="/insights"
+                          className="shrink-0 text-xs font-medium text-primary underline-offset-4 hover:underline"
+                        >
+                          Open Insights
+                        </Link>
+                      }
+                    />
                     <InsightsList insights={insights} />
                   </section>
                 ) : null}

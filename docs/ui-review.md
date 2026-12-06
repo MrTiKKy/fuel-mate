@@ -113,7 +113,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | **low** | Filter labels not associated (`htmlFor`) | `stats-filters-bar.tsx:34-36,58-60` | Wire `htmlFor` / `aria-labelledby` — **done** |
 | **low** | Summary icons inconsistent (3 of 7 missing) | `statistics-page-client.tsx:116-158` | Icons on all or none |
 | **low** | Hardcoded dark chart tooltip colors; ChartCard lacks `aria-label`; `AnimatedNumber` ignores reduced motion | `stats-charts.tsx:27-43`, `chart-card.tsx:36-41`, `animated-number.tsx:13-39` | CSS vars; label charts; respect `prefers-reduced-motion` — **AnimatedNumber done** |
-| **low** | Page “Insights” duplicates `/insights` with a weaker separate engine — no cross-link | `statistics-page-client.tsx:171-176`, `services/insights.ts` vs `features/insights` | Rename to “Highlights”, deep-link, or one engine |
+| **low** | Page “Insights” duplicates `/insights` with a weaker separate engine — no cross-link | `statistics-page-client.tsx:171-176`, `services/insights.ts` vs `features/insights` | Rename to “Highlights”, deep-link, or one engine — **done** (Highlights + Open Insights) |
 | **low** | Expandables: `aria-expanded` OK, missing `aria-controls` | `stats-details.tsx:136-150` | Add panel `id` + `aria-controls` — **done** |
 
 ### Documents `/documents`, `/documents/[id]`
@@ -191,7 +191,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | Privacy About row | Placeholder | Hide or real policy page (in-repo static OK) — **done** (#9; removed) |
 | Statistics PDF | **Stub** | Hide/disable button — **done** (#10) |
 | Statistics chart series | **Real** (IDB) | Keep; fix empty/legend only |
-| Statistics “No station” | **Fake/misleading** | Drop or map `fuelStation` — **done** (#16 open) |
+| Statistics “No station” | **Fake/misleading** | Drop or map `fuelStation` — **done** (#16) |
 | Statistics / calculators currency | **Hardcoded RON** | `useCurrency()` — **done** (#11) |
 | Stats inline insights locale | Mixed `en-US`/`ro-RO` | Unify — partly via #11 |
 | Insights rule list | **Real** (engine) | Keep; add progress/CTAs — **done** (#17 open) |

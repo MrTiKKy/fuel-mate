@@ -31,7 +31,7 @@ The interactive app is **IndexedDB-first**. After login and successful migration
 - Entry: `src/lib/db/index.ts`.
 - DB name **`car-companion`** (legacy name kept for existing installs), version **4**.
 - Object stores: `cars`, `fuelEntries`, `serviceRecords`, `documents`, `documentFiles`, `savedCalculations`, `settings`.
-- Settings defaults include currency RON, km/L units, dark theme, teal accent.
+- Settings defaults include currency RON, km + L volume, `consumptionUnit: "l_100km"`, dark theme, teal accent.
 - Export/import/backup flows exist under `src/features/settings/services/`.
 
 ## Cloud data (Neon)
@@ -61,9 +61,9 @@ The interactive app is **IndexedDB-first**. After login and successful migration
    - Both non-empty → conflict UI (`merge` / `cloud` / `local`).
 3. Migrate implementation: `src/lib/migrate/run-migration.ts` — per-row upserts keyed by id + `user_id` strategies.
 4. After success: `garage-plus:data-mode = cloud`, then hydrate IndexedDB from snapshot.
-5. Ongoing writes: repositories call `maybePushLocalToCloud()` which POSTs the **entire** local dump with strategy `merge` (`src/lib/cloud/push-local.ts`). Serial queue; failures are logged only.
+5. Ongoing writes: repositories call `maybePushLocalToCloud()` which POSTs the **entire** local dump with strategy `merge` and **`pruneMissing: true`** (`src/lib/cloud/push-local.ts`). Serial queue; failures are logged only. Prune deletes this user’s Neon rows whose ids are absent from the dump (see ADR 0002). One-time AuthGate migrate calls leave `pruneMissing` false so Unește stays a union.
 
-There is **no** incremental row API and **no** cloud DELETE path in the migrate upsert model.
+There is **no** incremental row API yet; cloud deletes for ongoing sync are handled via dump + prune, not per-entity DELETE routes.
 
 ## API surface (today)
 
@@ -82,7 +82,7 @@ There is **no** incremental row API and **no** cloud DELETE path in the migrate 
 
 ## Risks and tech debt (observed)
 
-1. **Deletes do not remove Neon rows.** Local delete + `maybePushLocalToCloud()` only upserts remaining rows. Orphan cloud rows can reappear on next hydrate.
+1. **~~Deletes do not remove Neon rows~~ (addressed in ADR 0002).** Ongoing sync sends `pruneMissing: true`. Residual risk: failed/queued push, or prune bugs on document_files scoping — still verify in QA.
 2. **`USE_CLOUD_DB` is documented in `.env.example` / README but unused in code.** AuthGate always requires auth + cloud path; there is no code flag to run purely local.
 3. **Full-dump sync** on every write is chatty, not transactional across tables, and can race with hydrate; only a simple promise queue serializes pushes.
 4. **Document file blobs:** schema supports Neon bytes / `storage_key`, but hydrate comments note MVP gaps; large attachments via migrate JSON/base64 are fragile.

@@ -1,5 +1,9 @@
 import { getSql } from "@/lib/db/neon";
 import {
+  collectKeepIds,
+  shouldPruneMissing,
+} from "@/lib/migrate/prune";
+import {
   asBool,
   asDateOnly,
   asNumber,
@@ -11,12 +15,15 @@ import {
 } from "@/lib/migrate/schema";
 
 /**
- * One-time IndexedDB → Neon migration for a single authenticated user.
+ * IndexedDB → Neon dump upsert for a single authenticated user.
  *
  * Strategies:
  * - merge (default / Unește): upsert by id for this user_id (idempotent)
  * - cloud: insert only rows whose id is not already owned by this user
  * - local: same as merge (local payload overwrites cloud fields for matching ids)
+ *
+ * Optional `pruneMissing` (ongoing sync only): after upserts, delete this user's
+ * Neon rows absent from the dump. AuthGate Unește leaves this false (union).
  *
  * Conflict with another user's id: skip that row (logged in counts as 0) —
  * UUIDs from IndexedDB are unique per device; cross-user collision is negligible.
@@ -27,6 +34,7 @@ export async function migrateLocalDumpToNeon(
 ): Promise<MigrateResult> {
   const sql = getSql();
   const strategy = payload.strategy;
+  const pruneMissing = shouldPruneMissing(payload.pruneMissing);
 
   const existing = await sql`
     select
@@ -415,12 +423,178 @@ export async function migrateLocalDumpToNeon(
     }
   }
 
+  let pruned: MigrateResult["pruned"];
+  if (pruneMissing) {
+    pruned = await pruneMissingUserRows(sql, userId, payload);
+  }
+
   return {
     ok: true,
     strategy,
+    pruneMissing,
     migratedAt: new Date().toISOString(),
     counts,
+    ...(pruned ? { pruned } : {}),
   };
+}
+
+type SqlClient = ReturnType<typeof getSql>;
+
+/**
+ * Delete this user's Neon domain rows whose ids are not in the local dump.
+ * FK-safe order: document_files → children → cars.
+ */
+async function pruneMissingUserRows(
+  sql: SqlClient,
+  userId: string,
+  payload: MigratePayload,
+): Promise<NonNullable<MigrateResult["pruned"]>> {
+  const keep = collectKeepIds(payload);
+
+  // document_files have no user_id — scope via documents owned by this user.
+  const prunedFiles =
+    keep.documentFiles.length === 0
+      ? await sql`
+          delete from document_files df
+          using documents d
+          where df.document_id = d.id
+            and d.user_id = ${userId}
+          returning df.id
+        `
+      : await sql`
+          delete from document_files df
+          using documents d
+          where df.document_id = d.id
+            and d.user_id = ${userId}
+            and not (df.id = any(${keep.documentFiles}))
+          returning df.id
+        `;
+
+  const prunedFuel = await deleteUserRowsNotIn(
+    sql,
+    "fuel_entries",
+    userId,
+    keep.fuelEntries,
+  );
+  const prunedService = await deleteUserRowsNotIn(
+    sql,
+    "service_records",
+    userId,
+    keep.serviceRecords,
+  );
+  const prunedDocuments = await deleteUserRowsNotIn(
+    sql,
+    "documents",
+    userId,
+    keep.documents,
+  );
+  const prunedCalcs = await deleteUserRowsNotIn(
+    sql,
+    "saved_calculations",
+    userId,
+    keep.savedCalculations,
+  );
+  const prunedCars = await deleteUserRowsNotIn(sql, "cars", userId, keep.cars);
+
+  return {
+    documentFiles: prunedFiles.length,
+    fuelEntries: prunedFuel,
+    serviceRecords: prunedService,
+    documents: prunedDocuments,
+    savedCalculations: prunedCalcs,
+    cars: prunedCars,
+  };
+}
+
+async function deleteUserRowsNotIn(
+  sql: SqlClient,
+  table:
+    | "cars"
+    | "fuel_entries"
+    | "service_records"
+    | "documents"
+    | "saved_calculations",
+  userId: string,
+  keepIds: string[],
+): Promise<number> {
+  // Table name is a fixed enum — never user input. Split empty keep for Neon array safety.
+  if (keepIds.length === 0) {
+    switch (table) {
+      case "cars": {
+        const rows = await sql`
+          delete from cars where user_id = ${userId} returning id
+        `;
+        return rows.length;
+      }
+      case "fuel_entries": {
+        const rows = await sql`
+          delete from fuel_entries where user_id = ${userId} returning id
+        `;
+        return rows.length;
+      }
+      case "service_records": {
+        const rows = await sql`
+          delete from service_records where user_id = ${userId} returning id
+        `;
+        return rows.length;
+      }
+      case "documents": {
+        const rows = await sql`
+          delete from documents where user_id = ${userId} returning id
+        `;
+        return rows.length;
+      }
+      case "saved_calculations": {
+        const rows = await sql`
+          delete from saved_calculations where user_id = ${userId} returning id
+        `;
+        return rows.length;
+      }
+    }
+  }
+
+  switch (table) {
+    case "cars": {
+      const rows = await sql`
+        delete from cars
+        where user_id = ${userId} and not (id = any(${keepIds}))
+        returning id
+      `;
+      return rows.length;
+    }
+    case "fuel_entries": {
+      const rows = await sql`
+        delete from fuel_entries
+        where user_id = ${userId} and not (id = any(${keepIds}))
+        returning id
+      `;
+      return rows.length;
+    }
+    case "service_records": {
+      const rows = await sql`
+        delete from service_records
+        where user_id = ${userId} and not (id = any(${keepIds}))
+        returning id
+      `;
+      return rows.length;
+    }
+    case "documents": {
+      const rows = await sql`
+        delete from documents
+        where user_id = ${userId} and not (id = any(${keepIds}))
+        returning id
+      `;
+      return rows.length;
+    }
+    case "saved_calculations": {
+      const rows = await sql`
+        delete from saved_calculations
+        where user_id = ${userId} and not (id = any(${keepIds}))
+        returning id
+      `;
+      return rows.length;
+    }
+  }
 }
 
 export async function getUserCloudSummary(userId: string) {

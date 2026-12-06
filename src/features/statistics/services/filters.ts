@@ -51,6 +51,8 @@ export function resolveDateRange(
       return { from, to: endOfDay(now) };
     }
     case "custom": {
+      // Incomplete or inverted custom ranges are rejected via getCustomRangeError
+      // before filtering; when valid, both bounds are present.
       const from = filters.customFrom
         ? startOfDay(new Date(filters.customFrom))
         : null;
@@ -65,11 +67,29 @@ export function resolveDateRange(
   }
 }
 
+/** Null when custom period is usable; otherwise a short guidance string. */
+export function getCustomRangeError(filters: StatsFilters): string | null {
+  if (filters.period !== "custom") return null;
+  const from = filters.customFrom?.trim() ?? "";
+  const to = filters.customTo?.trim() ?? "";
+  if (!from && !to) return "Choose a start and end date.";
+  if (!from || !to) return "Both From and To dates are required.";
+  const fromDate = new Date(from);
+  const toDate = new Date(to);
+  if (Number.isNaN(fromDate.getTime()) || Number.isNaN(toDate.getTime())) {
+    return "Enter valid From and To dates.";
+  }
+  if (fromDate > toDate) return "From must be on or before To.";
+  return null;
+}
+
 export function filterFuelEntries(
   entries: FuelEntry[],
   filters: StatsFilters,
   now = new Date(),
 ): FuelEntry[] {
+  if (getCustomRangeError(filters)) return [];
+
   const range = resolveDateRange(filters, now);
 
   return entries.filter((entry) => {

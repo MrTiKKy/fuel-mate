@@ -106,11 +106,11 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | **med** | PDF export looks real but only toasts “coming soon” | `export.ts:79-87`, `stats-export-bar.tsx:59-70` | Hide or `disabled` + honest label; keep CSV/JSON |
 | **med** | Fuel cost history always maps `station: undefined` → UI always **“No station”** even when legacy `fuelStation` exists | `series.ts:186-196`, `stats-details.tsx:36`, `types/index.ts:70` | Map `entry.fuelStation`; if absent, omit station text |
 | **med** | Mixed locales: `"en-US"` liters/stops vs `ro-RO` distance/currency; insights mix both | `statistics-page-client.tsx:145,156`, `stats-charts.tsx:99,185`, `insights.ts:77` vs `:105` | One locale from settings / browser; stop hardcoding |
-| **med** | Custom period with empty From/To = all time; no From≤To check | `filters.ts:53-60`, `stats-filters-bar.tsx:81-107` | Require both dates or show guidance; reject inverted ranges |
-| **med** | Cost pie has no legend — one vehicle = unlabeled donut | `stats-charts.tsx:194-225` | Add `Legend` or list; hide pie when `< 2` vehicles |
+| **med** | Custom period with empty From/To = all time; no From≤To check | `filters.ts:53-60`, `stats-filters-bar.tsx:81-107` | Require both dates or show guidance; reject inverted ranges — **done** |
+| **med** | Cost pie has no legend — one vehicle = unlabeled donut | `stats-charts.tsx:194-225` | Add `Legend` or list; hide pie when `< 2` vehicles — **done** |
 | **med** | History hard-truncates to 12 with no “show more” | `stats-details.tsx:28,53` | Expand control or link to `/fuel` |
 | **med** | Overview is 7 cards → awkward last row on `md`/`lg` grids | `statistics-page-client.tsx:115-159` | 6 metrics, or deliberate 2×3 / 4+3 layout |
-| **low** | Filter labels not associated (`htmlFor`) | `stats-filters-bar.tsx:34-36,58-60` | Wire `htmlFor` / `aria-labelledby` |
+| **low** | Filter labels not associated (`htmlFor`) | `stats-filters-bar.tsx:34-36,58-60` | Wire `htmlFor` / `aria-labelledby` — **done** |
 | **low** | Summary icons inconsistent (3 of 7 missing) | `statistics-page-client.tsx:116-158` | Icons on all or none |
 | **low** | Hardcoded dark chart tooltip colors; ChartCard lacks `aria-label`; `AnimatedNumber` ignores reduced motion | `stats-charts.tsx:27-43`, `chart-card.tsx:36-41`, `animated-number.tsx:13-39` | CSS vars; label charts; respect `prefers-reduced-motion` |
 | **low** | Page “Insights” duplicates `/insights` with a weaker separate engine — no cross-link | `statistics-page-client.tsx:171-176`, `services/insights.ts` vs `features/insights` | Rename to “Highlights”, deep-link, or one engine |
@@ -218,7 +218,7 @@ Global (other areas):
 4. **Statistics honesty** (high/med) — surface load `error`; hide/disable PDF stub; stop “No station” fake line (`series.ts` / `stats-details.tsx`)  
 5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"`  
 6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook  
-7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify  
+7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify — **date/pie/htmlFor done**; locale unify still open (#11)  
 8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price; settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate”  
 9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text  
 10. **Nav More icon / AuthGate language** (low; outside these three areas)

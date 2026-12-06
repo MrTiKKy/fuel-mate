@@ -2,6 +2,7 @@
 
 import { getCarDisplayName } from "@/features/cars/utils";
 import {
+  getCustomRangeError,
   PERIOD_OPTIONS,
   type StatsFilters,
   type StatsPeriod,
@@ -27,11 +28,16 @@ export function StatsFiltersBar({
   filters,
   onChange,
 }: StatsFiltersBarProps) {
+  const customError = getCustomRangeError(filters);
+
   return (
     <div className="space-y-3 rounded-2xl border border-border/70 bg-card p-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label
+            htmlFor="stats-filter-vehicle"
+            className="text-xs font-medium text-muted-foreground"
+          >
             Vehicle
           </label>
           <Select
@@ -41,6 +47,7 @@ export function StatsFiltersBar({
             }
           >
             <SelectTrigger
+              id="stats-filter-vehicle"
               className="h-11 w-full rounded-xl"
               aria-label="Vehicle"
             >
@@ -58,7 +65,10 @@ export function StatsFiltersBar({
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-muted-foreground">
+          <label
+            htmlFor="stats-filter-period"
+            className="text-xs font-medium text-muted-foreground"
+          >
             Period
           </label>
           <Select
@@ -68,6 +78,7 @@ export function StatsFiltersBar({
             }
           >
             <SelectTrigger
+              id="stats-filter-period"
               className="h-11 w-full rounded-xl"
               aria-label="Period"
             >
@@ -85,33 +96,46 @@ export function StatsFiltersBar({
       </div>
 
       {filters.period === "custom" ? (
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
-              From
-            </label>
-            <Input
-              type="date"
-              className="h-11 rounded-xl"
-              value={filters.customFrom ?? ""}
-              onChange={(event) =>
-                onChange({ customFrom: event.target.value })
-              }
-              aria-label="From date"
-            />
+        <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label
+                htmlFor="stats-filter-from"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                From
+              </label>
+              <Input
+                id="stats-filter-from"
+                type="date"
+                className="h-11 rounded-xl"
+                value={filters.customFrom ?? ""}
+                onChange={(event) =>
+                  onChange({ customFrom: event.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="stats-filter-to"
+                className="text-xs font-medium text-muted-foreground"
+              >
+                To
+              </label>
+              <Input
+                id="stats-filter-to"
+                type="date"
+                className="h-11 rounded-xl"
+                value={filters.customTo ?? ""}
+                onChange={(event) => onChange({ customTo: event.target.value })}
+              />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium text-muted-foreground">
-              To
-            </label>
-            <Input
-              type="date"
-              className="h-11 rounded-xl"
-              value={filters.customTo ?? ""}
-              onChange={(event) => onChange({ customTo: event.target.value })}
-              aria-label="To date"
-            />
-          </div>
+          {customError ? (
+            <p className="text-xs text-destructive" role="status">
+              {customError}
+            </p>
+          ) : null}
         </div>
       ) : null}
     </div>

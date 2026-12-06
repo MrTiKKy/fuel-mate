@@ -64,7 +64,11 @@ export function FloatingField({
         }}
         className={cn(
           "peer h-14 w-full rounded-2xl border border-border/70 bg-card/60 px-4 pt-5 pb-2 text-base tabular-nums shadow-xs outline-none backdrop-blur-md transition-all duration-200",
-          "placeholder:text-transparent",
+          // Keep placeholder invisible while the floating label sits centered;
+          // once floated (focus/value), show example placeholders.
+          floated
+            ? "placeholder:text-muted-foreground/55"
+            : "placeholder:text-transparent",
           "focus-visible:border-primary/50 focus-visible:bg-card/80 focus-visible:ring-[3px] focus-visible:ring-primary/20",
           "disabled:cursor-not-allowed disabled:opacity-50",
           "aria-invalid:border-destructive aria-invalid:ring-destructive/20",

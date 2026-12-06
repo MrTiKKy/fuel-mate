@@ -112,7 +112,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | **med** | Overview is 7 cards → awkward last row on `md`/`lg` grids | `statistics-page-client.tsx:115-159` | 6 metrics, or deliberate 2×3 / 4+3 layout |
 | **low** | Filter labels not associated (`htmlFor`) | `stats-filters-bar.tsx:34-36,58-60` | Wire `htmlFor` / `aria-labelledby` — **done** |
 | **low** | Summary icons inconsistent (3 of 7 missing) | `statistics-page-client.tsx:116-158` | Icons on all or none |
-| **low** | Hardcoded dark chart tooltip colors; ChartCard lacks `aria-label`; `AnimatedNumber` ignores reduced motion | `stats-charts.tsx:27-43`, `chart-card.tsx:36-41`, `animated-number.tsx:13-39` | CSS vars; label charts; respect `prefers-reduced-motion` |
+| **low** | Hardcoded dark chart tooltip colors; ChartCard lacks `aria-label`; `AnimatedNumber` ignores reduced motion | `stats-charts.tsx:27-43`, `chart-card.tsx:36-41`, `animated-number.tsx:13-39` | CSS vars; label charts; respect `prefers-reduced-motion` — **AnimatedNumber done** |
 | **low** | Page “Insights” duplicates `/insights` with a weaker separate engine — no cross-link | `statistics-page-client.tsx:171-176`, `services/insights.ts` vs `features/insights` | Rename to “Highlights”, deep-link, or one engine |
 | **low** | Expandables: `aria-expanded` OK, missing `aria-controls` | `stats-details.tsx:136-150` | Add panel `id` + `aria-controls` — **done** |
 
@@ -156,14 +156,14 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | Sev | Issue | File:line | Suggested fix |
 | --- | --- | --- | --- |
 | **high** | `formatCalcCurrency` hardcodes `currency = "RON"` / `locale = "ro-RO"` — all calculator results ignore Settings | `utils.ts:139-149`; every `*calculator.tsx` result row | Accept currency from `useCurrency()` (or format via shared formatters) |
-| **high** | Trip split `passengers: "2"` makes `hasInput` always true → Reset always enabled; empty trip still “dirty” | `trip-split-calculator.tsx:14-17,29`, `use-calculator-fields.ts:18-21` | Default passengers `""` or exclude default-only fields from `hasInput` |
+| **high** | Trip split `passengers: "2"` makes `hasInput` always true → Reset always enabled; empty trip still “dirty” | `trip-split-calculator.tsx:14-17,29`, `use-calculator-fields.ts:18-21` | Default passengers `""` or exclude default-only fields from `hasInput` — **done** (default `""`) |
 | **med** | No prefill from active car (tank capacity, avg consumption, last price) — empty magic blanks | all `INITIAL` blocks e.g. `fuel-cost-calculator.tsx:15-19`, `tank-fill-calculator.tsx:15-19` | Prefill from active car + recent fuel entry when available — **done** (`prefill.ts` + session mapping; skips `?saved=`) |
 | **med** | Input suffixes hardcoded `km` / `L` / `L/100km` / `/L` (no currency symbol on price) | e.g. `fuel-cost-calculator.tsx:77-97`, `tank-fill-calculator.tsx:82-103` | Settings-aware units; price suffix `${currency}/L` |
 | **med** | Results toolbar Save/Reset/Copy can overflow narrow widths (`w-[5.75rem]` Save) | `calculator-shell.tsx:150-193` | Icon-only under `sm`, or wrap actions under title — **done** |
 | **med** | Saved card action **“Copy”** duplicates the calculation; shell **Copy** writes clipboard — same word, different verbs | `saved-calculation-card.tsx:100-107` vs `calculator-shell.tsx:180-192` | Rename list action to “Duplicate” — **done** |
 | **med** | Hub tip uses emoji `⭐` (product elsewhere uses Lucide) | `calculators-hub.tsx:47` | Lucide `Star` inline or “Tap Save/star” — **done** |
-| **med** | Custom weights field `placeholder=" "` (space) — floating label only; easy to miss optional semantics | `trip-split-calculator.tsx:112-123` | Real example placeholder when floated, or helper only |
-| **med** | Magic caps: passengers `> 20`, tank percent `> 100` silent fail → “—” with no inline error | `trip-split-calculator.tsx:35-44`, `tank-fill-calculator.tsx:37-46` | Inline validation message under field — **tank % done** (passengers in #20) |
+| **med** | Custom weights field `placeholder=" "` (space) — floating label only; easy to miss optional semantics | `trip-split-calculator.tsx:112-123` | Real example placeholder when floated, or helper only — **done** |
+| **med** | Magic caps: passengers `> 20`, tank percent `> 100` silent fail → “—” with no inline error | `trip-split-calculator.tsx:35-44`, `tank-fill-calculator.tsx:37-46` | Inline validation message under field — **passengers + tank % done** |
 | **low** | DOM still contains text **“Saved as placeholder”** (opacity-0 + `aria-hidden`) | `calculator-shell.tsx:145-147` | Use `\u00a0` / empty string — **done** |
 | **low** | Maintenance cost-per-km shows prose “Add yearly distance” inside result value cell | `maintenance-cost-calculator.tsx:69-74` | Keep “—” + helper under field |
 | **low** | Saved filter select lacks visible label | `saved-calculations-page-client.tsx:59-77` | `aria-label="Filter by calculator"` |
@@ -218,11 +218,12 @@ Global (other areas):
 
 3. **Currency pass — Statistics + Calculators** (high) — thread `useCurrency()` through stats formatters + `formatCalcCurrency`; stop RON defaults on these screens  
 4. **Statistics honesty** (high/med) — surface load `error`; hide/disable PDF stub; stop “No station” fake line (`series.ts` / `stats-details.tsx`) — **done** (PDF in #10; error/station/history in honesty PR)  
-5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"` — **mitigated** (`hasInput` diffs Reset baseline; default `2` no longer forces dirty)  
+5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"` — **done**  
+
 6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook  
 7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify — **date/pie/htmlFor/history done**; locale unify still open (#11)  
 8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price (**prefill done**); settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate” — **overflow/Duplicate/hub star done**; units suffixes still open (also #11)  
-9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text — **placeholder done**  
+9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text — **AnimatedNumber + placeholder done**; others partly via other PRs
 
 
 10. **Nav More icon / AuthGate language** (low; outside these three areas)

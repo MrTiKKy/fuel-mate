@@ -31,6 +31,10 @@ Generate secret:
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
+## Agent team
+
+See root [`AGENTS.md`](./AGENTS.md) for stack, conventions, standing autonomy rules, and the Research → Architect → Developer → QA → Reviewer workflow (merge gate: CI + Reviewer). Living plan: [`docs/roadmap.md`](./docs/roadmap.md). Architecture / backlog: [`docs/architecture.md`](./docs/architecture.md), [`docs/backlog.md`](./docs/backlog.md).
+
 ## Getting started
 
 Use **Node 20 LTS** (not 24). The repo has an `.nvmrc`:
@@ -39,6 +43,15 @@ Use **Node 20 LTS** (not 24). The repo has an `.nvmrc`:
 nvm use
 npm install
 npm run dev
+```
+
+Checks:
+
+```bash
+npm run lint
+npm run typecheck
+npm run test        # Vitest unit
+npm run test:e2e    # Playwright smoke (needs build in CI)
 ```
 
 **Important:** do not keep the project on iCloud Desktop (`~/Desktop/...`). Next.js file watching hangs there. Prefer a local folder such as `~/Developer/tripbuddy`.

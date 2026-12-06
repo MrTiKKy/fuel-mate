@@ -142,18 +142,16 @@ export function CalculatorShell({
                 )}
                 aria-hidden={!activeSavedName}
               >
-                {activeSavedName
-                  ? `Saved as ${activeSavedName}`
-                  : "Saved as placeholder"}
+                {activeSavedName ? `Saved as ${activeSavedName}` : "\u00a0"}
               </p>
             </div>
-            <div className="flex shrink-0 gap-2">
+            <div className="flex shrink-0 flex-wrap justify-end gap-2">
               <Button
                 type="button"
                 variant={isSaved ? "default" : "outline"}
                 size="sm"
                 className={cn(
-                  "h-10 w-[5.75rem] rounded-xl px-3",
+                  "h-10 rounded-xl px-3 sm:min-w-[5.75rem]",
                   isSaved && "bg-primary text-primary-foreground",
                 )}
                 onClick={openSave}
@@ -163,7 +161,9 @@ export function CalculatorShell({
                 }
               >
                 <Star className={cn("size-3.5", isSaved && "fill-current")} />
-                {isSaved ? "Update" : "Save"}
+                <span className="hidden sm:inline">
+                  {isSaved ? "Update" : "Save"}
+                </span>
               </Button>
               <Button
                 type="button"
@@ -175,7 +175,7 @@ export function CalculatorShell({
                 aria-label="Reset calculator"
               >
                 <RotateCcw className="size-3.5" />
-                Reset
+                <span className="hidden sm:inline">Reset</span>
               </Button>
               <Button
                 type="button"
@@ -188,7 +188,7 @@ export function CalculatorShell({
                 aria-label="Copy results"
               >
                 <Copy className="size-3.5" />
-                Copy
+                <span className="hidden sm:inline">Copy</span>
               </Button>
             </div>
           </div>

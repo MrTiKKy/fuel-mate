@@ -44,7 +44,12 @@ export function CalculatorsHub() {
             <Calculator className="size-4" strokeWidth={1.75} />
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            {CALCULATORS_HUB_HINT} Tap ⭐ on results to save them.
+            {CALCULATORS_HUB_HINT} Tap{" "}
+            <Star
+              className="inline size-3.5 align-text-bottom text-primary"
+              aria-hidden
+            />{" "}
+            on results to save them.
           </p>
         </GlassCard>
       </PageContainer>

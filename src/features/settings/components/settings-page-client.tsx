@@ -22,6 +22,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import {
+  clearGuestLocal,
+  getDataMode,
+  isGuestLocal,
+} from "@/features/auth/local-migrate";
 import { FUEL_TYPE_OPTIONS } from "@/features/cars/constants";
 import { ConfirmDialog } from "@/features/settings/components/confirm-dialog";
 import { ImportSummaryDialog } from "@/features/settings/components/import-summary-dialog";
@@ -483,25 +488,61 @@ export function SettingsPageClient() {
             </SettingsSection>
 
             <SettingsSection title="Account">
-              <SettingsRow label="Signed in as">
-                <span className="max-w-[14rem] truncate text-sm text-muted-foreground">
-                  {session?.user?.email ?? "—"}
-                </span>
-              </SettingsRow>
-              <SettingsDivider />
-              <div className="p-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-11 w-full rounded-2xl"
-                  onClick={() =>
-                    void signOut({ callbackUrl: "/" })
-                  }
-                >
-                  <LogOut className="size-4" />
-                  Sign out
-                </Button>
-              </div>
+              {session?.user ? (
+                <>
+                  <SettingsRow label="Signed in as">
+                    <span className="max-w-[14rem] truncate text-sm text-muted-foreground">
+                      {session.user.email ?? "—"}
+                    </span>
+                  </SettingsRow>
+                  <SettingsDivider />
+                  <SettingsRow label="Data mode">
+                    <span className="text-sm text-muted-foreground">
+                      {getDataMode() === "cloud" ? "Cloud (Neon)" : "Local"}
+                    </span>
+                  </SettingsRow>
+                  <SettingsDivider />
+                  <div className="p-4">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="h-11 w-full rounded-2xl"
+                      onClick={() => void signOut({ callbackUrl: "/" })}
+                    >
+                      <LogOut className="size-4" />
+                      Sign out
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <SettingsRow label="Mode">
+                    <span className="text-sm text-muted-foreground">
+                      {isGuestLocal()
+                        ? "Device only (guest)"
+                        : "Not signed in"}
+                    </span>
+                  </SettingsRow>
+                  <SettingsDivider />
+                  <div className="space-y-2 p-4">
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Create an account to sync this device&apos;s IndexedDB
+                      data to Neon. Local data is kept until you choose a
+                      migrate strategy.
+                    </p>
+                    <Button
+                      type="button"
+                      className="h-11 w-full rounded-2xl"
+                      onClick={() => {
+                        clearGuestLocal();
+                        window.location.assign("/");
+                      }}
+                    >
+                      Sign in / create account
+                    </Button>
+                  </div>
+                </>
+              )}
             </SettingsSection>
 
             <SettingsSection title="About">
@@ -544,8 +585,8 @@ export function SettingsPageClient() {
               <div className="flex items-start gap-3 px-4 py-3.5">
                 <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Offline-first PWA. All data stays on this device. No account,
-                  no cloud sync.
+                  Offline-friendly UI on IndexedDB. Cloud sync to Neon is
+                  optional after you create an account.
                 </p>
               </div>
             </SettingsSection>

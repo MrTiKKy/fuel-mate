@@ -2,7 +2,7 @@
 
 Production-ready Progressive Web App for complete vehicle management.
 
-Offline-first UI with IndexedDB, plus optional cloud sync to **Neon Postgres** after login.
+Offline-friendly UI with **IndexedDB** on-device. You can **Continuă pe dispozitiv** without an account. Optional cloud sync to **Neon Postgres** after Auth.js login.
 
 ## Auth choice
 
@@ -58,7 +58,7 @@ npm run test:e2e    # Playwright smoke (needs build in CI)
 
 App: [http://127.0.0.1:3000](http://127.0.0.1:3000)
 
-Open [http://localhost:3000](http://localhost:3000). You must create an account before using the app.
+Open [http://localhost:3000](http://localhost:3000). Create an account for cloud sync, or choose **Continuă pe dispozitiv** for local-only IndexedDB.
 
 ## Test migration (IndexedDB → Neon)
 

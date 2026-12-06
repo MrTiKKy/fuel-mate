@@ -8,31 +8,32 @@ export {
 
 export const BACKUP_SCHEMA_VERSION = 5;
 
+/** Category prefs only — not wired to push or OS alerts (see Settings copy). */
 export const NOTIFICATION_OPTIONS = [
   {
     key: "serviceReminders",
     label: "Service reminders",
-    description: "Upcoming and overdue maintenance",
+    description: "Saved preference · maintenance due dates",
   },
   {
     key: "oilReminders",
     label: "Oil reminders",
-    description: "Oil change due dates and mileage",
+    description: "Saved preference · oil change dates and mileage",
   },
   {
     key: "insuranceReminders",
     label: "Insurance reminders",
-    description: "Policy renewal dates",
+    description: "Saved preference · policy renewal dates",
   },
   {
     key: "itpReminders",
     label: "ITP reminders",
-    description: "Inspection due dates",
+    description: "Saved preference · inspection due dates",
   },
   {
     key: "fuelReminders",
     label: "Fuel reminders",
-    description: "Low tank and fill-up tips",
+    description: "Saved preference · low tank and fill-up tips",
   },
 ] as const;
 

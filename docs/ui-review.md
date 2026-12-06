@@ -44,7 +44,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | **low** | Bottom nav “More” uses **Settings** icon — collisions with Settings in More menu | `navigation.ts` | Distinct icon (e.g. `Menu` / `LayoutGrid`) |
 | **low** | Mixed RO/EN copy (AuthGate Romanian, rest English) | AuthGate vs app | Pick one product language per surface or i18n later |
 | **low** | Form `placeholder` text is fine; not fake data | forms | No change |
-| **low** | Notification prefs / service notification helper are local toggles without delivery | settings + `service/services/notifications.ts` | Keep as prefs; copy should not promise push until implemented |
+| **low** | Notification prefs / service notification helper are local toggles without delivery | settings + `service/services/notifications.ts` | Keep as prefs; copy should not promise push until implemented — **done** (Reminder preferences / no push) |
 
 ---
 
@@ -131,7 +131,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | --- | --- | --- |
 | low | Stats from real records; empty/list patterns mirror fuel | Ensure no-cars empty matches fuel tone |
 | low | Filters bar a11y labels | Add `aria-label` on search/selects |
-| low | Reminder notifications not actually scheduled | Copy honesty in Settings |
+| low | Reminder notifications not actually scheduled | Copy honesty in Settings — **done** |
 
 ### Insights `/insights`
 

@@ -48,7 +48,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 - [x] Document staged roles + standing autonomy in `AGENTS.md`
 - [x] Research delivers `docs/research.md` for early polish slices
 - [x] Architect ADRs 0002–0006 + architecture notes
-- [ ] Research `docs/product.md` (purpose, users, JTBD, journeys)
-- [ ] Architect `docs/features.md` purpose audit (this PR) — re-check after product.md
+- [x] Research `docs/product.md` (purpose, users, JTBD, journeys) — [#23](https://github.com/MrTiKKy/fuel-mate/pull/23)
+- [ ] Architect `docs/features.md` purpose audit (this PR) — spot-check against product.md
 - [ ] QA expands beyond unit helpers; live Neon = Needs Andi
 - [ ] Reviewer remains separate from Developer on every PR; merge only with CI + Reviewer

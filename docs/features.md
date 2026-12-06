@@ -3,7 +3,7 @@
 **Role:** Architect  
 **Date:** 2026-12-06  
 **Basis:** App as built on `main` + [`docs/ui-review.md`](./ui-review.md) (and related polish PRs that already landed).  
-**Note:** Research’s `docs/product.md` is **not on `main` yet**. This doc is aligned with **app reality** today; re-check JTBD / journeys against `product.md` when it merges and adjust wording if needed.
+**Note:** Research’s [`docs/product.md`](./product.md) is on `main` (#23). This audit is grounded in **app reality**; spot-check JTBD / journeys against `product.md` and adjust wording if they diverge.
 
 Each section: purpose → user need → real usage → current state → gaps → confusing UX → hardcoded/fake → ideal fit.
 
@@ -400,7 +400,7 @@ Ordered for **user trust first**, then polish. Prefer small PRs. Skip paid/Verce
 11. **Durable offline outbox** (after UI trust tranche).
 12. **Incremental sync API** — deferred per Andi until polish progresses.
 
-Revisit prioritization when `docs/product.md` merges.
+Revisit prioritization against [`docs/product.md`](./product.md) (now on `main`).
 
 ---
 

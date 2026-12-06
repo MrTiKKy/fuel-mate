@@ -16,6 +16,7 @@ import {
   DEFAULT_SERVICE_FILTERS,
   filterServiceRecords,
   groupRecordsByCar,
+  hasActiveServiceFilters,
   type ServiceFilters,
 } from "@/features/service/selectors";
 import {
@@ -77,6 +78,10 @@ export function useServiceRecords() {
     setFilters((prev) => ({ ...prev, ...partial }));
   }, []);
 
+  const clearFilters = useCallback(() => {
+    setFilters(DEFAULT_SERVICE_FILTERS);
+  }, []);
+
   const createRecord = useCallback(
     async (input: CreateServiceInput) => {
       const record = await serviceRepo.createServiceRecord(input);
@@ -133,7 +138,9 @@ export function useServiceRecords() {
     filtered,
     grouped,
     filters,
+    filtersActive: hasActiveServiceFilters(filters),
     updateFilters,
+    clearFilters,
     reminders,
     stats: filtered.length ? stats : EMPTY_SERVICE_STATS,
     isLoading,

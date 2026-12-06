@@ -53,6 +53,7 @@ export function SideNav() {
                   {isActive ? (
                     <motion.span
                       layoutId={reduce ? undefined : "sidebar-pill"}
+                      aria-hidden
                       className="absolute inset-0 -z-10 rounded-2xl bg-primary/12"
                       transition={{
                         type: "spring",

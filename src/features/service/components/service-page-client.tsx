@@ -27,8 +27,11 @@ export function ServicePageClient() {
     cars,
     fuelEntries,
     grouped,
+    records,
     filters,
+    filtersActive,
     updateFilters,
+    clearFilters,
     stats,
     isLoading,
     isPending,
@@ -136,6 +139,9 @@ export function ServicePageClient() {
           grouped={grouped}
           fuelEntries={fuelEntries}
           isLoading={isLoading}
+          totalRecordCount={records.length}
+          filtersActive={filtersActive}
+          onClearFilters={clearFilters}
           onAdd={openCreate}
           onAction={handleAction}
         />

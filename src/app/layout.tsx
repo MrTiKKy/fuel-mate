@@ -51,8 +51,7 @@ export const viewport: Viewport = {
   ],
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  // Allow pinch-zoom (a11y) — do not lock maximumScale / userScalable.
   viewportFit: "cover",
 };
 

@@ -56,6 +56,8 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | --- | --- | --- |
 | low | Mobile bottom nav 5 items; long titles can feel cramped (`text-[10px]`) | Spot-check i18n/length; keep touch targets |
 | low | Sidebar brand “G+” is strong; header heights CSS vars — OK | — |
+| **med** | Viewport locked zoom (`maximumScale: 1`, `userScalable: false`) | Allow pinch-zoom — **done** (`layout.tsx` viewport) |
+| low | Decorative SideNav icons / active pill | `aria-hidden` — **done** |
 | low | `/more` Backup card → `/settings#backup` | `id="backup"` already on Settings section — verify scroll-into-view UX on mobile |
 | low | Offline / 404 empty states are clear | Keep |
 
@@ -131,6 +133,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | --- | --- | --- |
 | low | Stats from real records; empty/list patterns mirror fuel | Ensure no-cars empty matches fuel tone |
 | low | Filters bar a11y labels | Add `aria-label` on search/selects |
+| low | Filtered-empty looked like true-empty | Distinct copy + **Clear filters** CTA — **done** |
 | low | Reminder notifications not actually scheduled | Copy honesty in Settings |
 
 ### Insights `/insights`

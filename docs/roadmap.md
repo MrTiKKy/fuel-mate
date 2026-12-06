@@ -19,8 +19,8 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
    3. Finish open polish PRs (#15–22) without expanding scope  
    4. Calculators prefill / validation / Duplicate naming / Lucide hub tip (if still open)  
    5. Insights unlock progress + CTAs + deep links (if still open)  
-   6. Keyboard/`Link` list cards; Service filtered-empty; Settings notification honesty  
-   7. Shell a11y (zoom, decorative icons)
+   6. Keyboard/`Link` list cards; Settings notification honesty  
+   7. Service filtered-empty + shell a11y (zoom / decorative icons) — **this PR**
 3. **Feature-fit sequencing** — from product + features, update this roadmap and [`docs/backlog.md`](./backlog.md), then implement **small feature-fit PRs** (CI + separate Reviewer). Prefer honesty (real data, settings-aware units/currency, clear empty/locked states) over new surface area.
 4. **Document attachments design** — Architect ADR; prefer free/in-repo; paid blob → Needs Andi.
 5. **Durable offline outbox** — survive reload while offline.

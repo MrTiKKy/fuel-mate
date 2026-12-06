@@ -27,6 +27,18 @@ export const DEFAULT_SERVICE_FILTERS: ServiceFilters = {
   query: "",
 };
 
+/** True when any filter differs from the all-entries defaults. */
+export function hasActiveServiceFilters(filters: ServiceFilters): boolean {
+  return (
+    filters.carId !== "all" ||
+    filters.type !== "all" ||
+    filters.status !== "all" ||
+    Boolean(filters.dateFrom?.trim()) ||
+    Boolean(filters.dateTo?.trim()) ||
+    filters.query.trim() !== ""
+  );
+}
+
 export function filterServiceRecords(
   records: ServiceRecord[],
   filters: ServiceFilters,

@@ -16,6 +16,10 @@ type ServiceListProps = {
   grouped: Map<string, ServiceRecord[]>;
   fuelEntries: FuelEntry[];
   isLoading: boolean;
+  /** Unfiltered IndexedDB total — distinguishes filtered-empty from true-empty. */
+  totalRecordCount: number;
+  filtersActive: boolean;
+  onClearFilters: () => void;
   onAdd: () => void;
   onAction: (record: ServiceRecord, action: ServiceAction) => void;
 };
@@ -25,6 +29,9 @@ export function ServiceList({
   grouped,
   fuelEntries,
   isLoading,
+  totalRecordCount,
+  filtersActive,
+  onClearFilters,
   onAdd,
   onAction,
 }: ServiceListProps) {
@@ -46,6 +53,25 @@ export function ServiceList({
   }
 
   if (grouped.size === 0) {
+    if (totalRecordCount > 0 && filtersActive) {
+      return (
+        <EmptyState
+          icon={Wrench}
+          title="No matching service entries"
+          description="Nothing matches your current filters. Clear them to see all logged maintenance."
+          action={
+            <Button
+              className="h-11 rounded-2xl px-5"
+              variant="outline"
+              onClick={onClearFilters}
+            >
+              Clear filters
+            </Button>
+          }
+        />
+      );
+    }
+
     return (
       <EmptyState
         icon={Wrench}

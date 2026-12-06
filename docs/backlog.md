@@ -24,9 +24,9 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 - [ ] **Stats “Insights” vs `/insights`** — rename Highlights or deep-link; avoid two engines confusing users.
 - [ ] **Finish in-flight polish PRs** — calculators prefill/validation/shell, insights locked UX, APP_VERSION unification, etc. (#15–22); no new UI slices until product docs land.
 - [ ] **List keyboard / Link semantics** — Fuel, Service, Cars cards.
-- [ ] **Service filtered-empty** — distinct from true-empty + clear-filters CTA.
+- [x] **Service filtered-empty** — distinct from true-empty + clear-filters CTA.
 - [ ] **Settings notification honesty** — toggles must not imply push delivery.
-- [ ] **Shell a11y** — allow user zoom; decorative SideNav icons `aria-hidden`.
+- [x] **Shell a11y** — allow user zoom; decorative SideNav icons `aria-hidden`.
 
 ### Platform
 

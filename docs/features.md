@@ -292,7 +292,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 **Current state.** Real records drive stats; patterns mirror fuel. Reminder **notifications are not scheduled** (local prefs only).
 
 **Gaps / bugs / missing.**
-- Filtered-empty can look like true-empty.
+- Filtered-empty vs true-empty — **done** (clear-filters CTA when filters hide all rows).
 - Hook `error` often unsurfaced; cards weak keyboard access.
 - Search copy historically mentioned fields not on the form (verify current placeholder).
 - Dense filters on mobile.
@@ -355,7 +355,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Current state.** More uses `LayoutGrid` (Settings icon collision fixed). Sections: Garage / Tools / App. Backup card → `/settings#backup`.
 
-**Gaps.** Zoom lock on viewport (`maximumScale`) hurts a11y. SideNav decorative icons a11y. Offline/404 still inside full shell. Duplicate Settings entry (More + sometimes header).
+**Gaps.** Zoom lock / SideNav decorative icons — **done** (viewport allows pinch-zoom; nav icons + active pill `aria-hidden`). Offline/404 still inside full shell. Duplicate Settings entry (More + sometimes header).
 
 **Confusing UX.** Bottom nav “Stats” vs More “Insights” overlap in user mental model.
 
@@ -394,8 +394,8 @@ Ordered for **user trust first**, then polish. Prefer small PRs. Skip paid/Verce
 5. **Insights actionability** — unlock progress + CTAs; deep links on cards; shared threshold constants (if not merged).
 6. **Keyboard / Link semantics** on Fuel, Service, Cars list cards.
 7. **Settings honesty** — notification copy vs reality; Licenses row (APP_VERSION unified in #22).
-8. **Filtered-empty vs true-empty** on Service (and similar lists).
-9. **Shell a11y** — allow zoom; aria-hidden on decorative nav icons.
+8. **Filtered-empty vs true-empty** on Service (and similar lists) — **done** (Service).
+9. **Shell a11y** — allow zoom; aria-hidden on decorative nav icons — **done**.
 10. **Document attachments design** (Architect ADR later) — free/in-repo options first.
 11. **Durable offline outbox** (after UI trust tranche).
 12. **Incremental sync API** — deferred per Andi until polish progresses.

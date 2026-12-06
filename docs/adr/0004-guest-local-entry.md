@@ -7,7 +7,7 @@
 ## Decision
 
 1. AuthGate keeps account signup/login as the primary path for **cloud sync**.
-2. Add **Continuă pe dispozitiv** — sets `garage-plus:guest-local=1` and `garage-plus:data-mode=local`, then enters the app without Auth.js.
+2. Add **Continue on this device** — sets `garage-plus:guest-local=1` and `garage-plus:data-mode=local`, then enters the app without Auth.js.
 3. Guest mode uses IndexedDB only; `maybePushLocalToCloud` already no-ops when not `cloud`.
 4. Settings shows a **Sign in / create account** CTA for guests (clears guest flag and returns to AuthGate). Authenticated sessions clear the guest flag and run the existing migrate/hydrate path.
 5. Docs (README / About) state: local-first optional; cloud optional after account.

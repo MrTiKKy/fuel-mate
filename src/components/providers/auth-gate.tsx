@@ -120,13 +120,10 @@ export function AuthGate({ children }: AuthGateProps) {
           return;
         }
 
-        if (!cancelled) {
-          setPhase("migrating");
-          await runMigrate("merge", userId, setProgress);
-          const snapshot = await fetchCloudSnapshot(true);
-          await hydrateIndexedDbFromCloud(snapshot);
-          setPhase("ready");
-        }
+        setPhase("migrating");
+        await runMigrate("merge", userId, setProgress);
+        await hydrateIndexedDbFromCloud();
+        if (!cancelled) setPhase("ready");
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Setup failed");
@@ -141,8 +138,8 @@ export function AuthGate({ children }: AuthGateProps) {
   }, [status, userId]);
 
   const title = useMemo(() => {
-    if (mode === "signup") return "Fă-ți un cont";
-    return "Autentificare";
+    if (mode === "signup") return "Create an account";
+    return "Sign in";
   }, [mode]);
 
   const onSubmit = async (event: React.FormEvent) => {
@@ -160,8 +157,8 @@ export function AuthGate({ children }: AuthGateProps) {
       if (result?.error) {
         setError(
           mode === "signup"
-            ? "Nu am putut crea contul. Email deja folosit?"
-            : "Email sau parolă greșită.",
+            ? "Could not create the account. Email already in use?"
+            : "Incorrect email or password.",
         );
         return;
       }
@@ -184,7 +181,7 @@ export function AuthGate({ children }: AuthGateProps) {
           <div>
             <p className="text-sm font-semibold tracking-tight">{APP_NAME}</p>
             <p className="text-xs text-muted-foreground">
-              Cloud sync optional · IndexedDB pe dispozitiv
+              Cloud sync optional · IndexedDB on device
             </p>
           </div>
         </div>
@@ -192,8 +189,8 @@ export function AuthGate({ children }: AuthGateProps) {
         {phase === "loading" || status === "loading" ? (
           <StatusBlock
             icon={<LoaderCircle className="size-5 animate-spin" />}
-            title="Se încarcă…"
-            description="Verificăm sesiunea."
+            title="Loading…"
+            description="Checking your session."
           />
         ) : null}
 
@@ -202,36 +199,39 @@ export function AuthGate({ children }: AuthGateProps) {
             <div>
               <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                Contul sincronizează datele în Neon. Poți continua doar pe
-                acest dispozitiv, fără cont.
+                An account syncs data to Neon. You can also continue on this
+                device only, without an account.
               </p>
             </div>
 
             {mode === "signup" ? (
-              <Field label="Nume">
+              <Field id="auth-name" label="Name">
                 <Input
+                  id="auth-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   className="h-11 rounded-2xl"
-                  placeholder="Andi"
+                  placeholder="Alex"
                 />
               </Field>
             ) : null}
 
-            <Field label="Email">
+            <Field id="auth-email" label="Email">
               <Input
+                id="auth-email"
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="h-11 rounded-2xl"
-                placeholder="tu@email.com"
+                placeholder="you@email.com"
                 autoComplete="email"
               />
             </Field>
 
-            <Field label="Parolă">
+            <Field id="auth-password" label="Password">
               <Input
+                id="auth-password"
                 type="password"
                 required
                 minLength={6}
@@ -242,6 +242,9 @@ export function AuthGate({ children }: AuthGateProps) {
                   mode === "signup" ? "new-password" : "current-password"
                 }
               />
+              <p className="text-[11px] text-muted-foreground">
+                At least 6 characters.
+              </p>
             </Field>
 
             {error ? (
@@ -258,7 +261,7 @@ export function AuthGate({ children }: AuthGateProps) {
               ) : (
                 <Lock className="size-4" />
               )}
-              {mode === "signup" ? "Creează cont" : "Intră în cont"}
+              {mode === "signup" ? "Create account" : "Sign in"}
             </Button>
 
             <button
@@ -270,8 +273,8 @@ export function AuthGate({ children }: AuthGateProps) {
               }}
             >
               {mode === "signup"
-                ? "Ai deja cont? Autentifică-te"
-                : "Nu ai cont? Înregistrează-te"}
+                ? "Already have an account? Sign in"
+                : "Need an account? Sign up"}
             </button>
 
             <div className="relative py-1">
@@ -279,7 +282,7 @@ export function AuthGate({ children }: AuthGateProps) {
                 <span className="w-full border-t border-border/60" />
               </div>
               <div className="relative flex justify-center text-[10px] uppercase tracking-wide">
-                <span className="bg-card px-2 text-muted-foreground">sau</span>
+                <span className="bg-card px-2 text-muted-foreground">or</span>
               </div>
             </div>
 
@@ -293,11 +296,11 @@ export function AuthGate({ children }: AuthGateProps) {
                 setPhase("ready");
               }}
             >
-              Continuă pe dispozitiv
+              Continue on this device
             </Button>
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Datele rămân în IndexedDB pe acest browser. Poți crea un cont
-              ulterior din Setări pentru sync cloud.
+              Data stays in IndexedDB in this browser. You can create an account
+              later from Settings for cloud sync.
             </p>
           </form>
         ) : null}
@@ -306,8 +309,8 @@ export function AuthGate({ children }: AuthGateProps) {
           <div className="space-y-4">
             <StatusBlock
               icon={<Sparkles className="size-5 text-primary" />}
-              title="Date pe acest device și în cloud"
-              description={`Local: ${localCount} · Cloud: ${cloudCount}. Alege cum unim.`}
+              title="Data on this device and in the cloud"
+              description={`Local: ${localCount} · Cloud: ${cloudCount}. Choose how to combine them.`}
             />
             <Button
               className="h-11 w-full rounded-2xl"
@@ -327,7 +330,7 @@ export function AuthGate({ children }: AuthGateProps) {
                 })()
               }
             >
-              Unește (idempotent)
+              Merge (keep both)
             </Button>
             <Button
               variant="secondary"
@@ -348,7 +351,7 @@ export function AuthGate({ children }: AuthGateProps) {
                 })()
               }
             >
-              Folosește cloud (păstrează existente)
+              Prefer cloud (keep existing cloud rows)
             </Button>
             <Button
               variant="outline"
@@ -369,12 +372,11 @@ export function AuthGate({ children }: AuthGateProps) {
                 })()
               }
             >
-              Folosește local (suprascrie câmpurile)
+              Prefer local (update matching rows)
             </Button>
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              IndexedDB nu se șterge. La conflict pe același id, strategia cloud
-              sare rândurile existente; local/merge actualizează rândurile
-              tale.
+              IndexedDB is not wiped. On the same id, cloud strategy skips
+              existing rows; local/merge updates your rows.
             </p>
           </div>
         ) : null}
@@ -382,7 +384,7 @@ export function AuthGate({ children }: AuthGateProps) {
         {phase === "migrating" ? (
           <StatusBlock
             icon={<LoaderCircle className="size-5 animate-spin text-primary" />}
-            title="Migrare către Neon…"
+            title="Migrating to Neon…"
             description={progress}
           />
         ) : null}
@@ -391,14 +393,14 @@ export function AuthGate({ children }: AuthGateProps) {
           <div className="space-y-4">
             <StatusBlock
               icon={<Lock className="size-5 text-destructive" />}
-              title="Ceva nu a mers"
-              description={error ?? "Încearcă din nou."}
+              title="Something went wrong"
+              description={error ?? "Please try again."}
             />
             <Button
               className="h-11 w-full rounded-2xl"
               onClick={() => window.location.reload()}
             >
-              Reîncearcă
+              Retry
             </Button>
           </div>
         ) : null}
@@ -441,15 +443,17 @@ async function runMigrate(
 }
 
 function Field({
+  id,
   label,
   children,
 }: {
+  id: string;
   label: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
+      <Label htmlFor={id}>{label}</Label>
       {children}
     </div>
   );
@@ -465,15 +469,13 @@ function StatusBlock({
   description: string;
 }) {
   return (
-    <div className={cn("rounded-2xl border border-border/50 bg-muted/30 p-5")}>
-      <div className="flex items-start gap-3">
-        <span className="mt-0.5 text-muted-foreground">{icon}</span>
-        <div>
-          <p className="text-sm font-semibold">{title}</p>
-          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-            {description}
-          </p>
-        </div>
+    <div className="flex gap-3 rounded-2xl border border-border/50 bg-muted/30 p-4">
+      <div className="mt-0.5 shrink-0 text-muted-foreground">{icon}</div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold tracking-tight">{title}</p>
+        <p className={cn("mt-1 text-xs leading-relaxed text-muted-foreground")}>
+          {description}
+        </p>
       </div>
     </div>
   );

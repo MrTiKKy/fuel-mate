@@ -2,7 +2,7 @@
 
 Production-ready Progressive Web App for complete vehicle management.
 
-Offline-friendly UI with **IndexedDB** on-device. You can **Continuă pe dispozitiv** without an account. Optional cloud sync to **Neon Postgres** after Auth.js login.
+Offline-friendly UI with **IndexedDB** on-device. You can **Continue on this device** without an account. Optional cloud sync to **Neon Postgres** after Auth.js login.
 
 ## Auth choice
 
@@ -57,14 +57,14 @@ npm run test:e2e    # Playwright smoke (needs build in CI)
 
 App: [http://127.0.0.1:3000](http://127.0.0.1:3000)
 
-Open [http://localhost:3000](http://localhost:3000). Create an account for cloud sync, or choose **Continuă pe dispozitiv** for local-only IndexedDB.
+Open [http://localhost:3000](http://localhost:3000). Create an account for cloud sync, or choose **Continue on this device** for local-only IndexedDB.
 
 ## Test migration (IndexedDB → Neon)
 
 1. (Optional) Use the app briefly without cloud… if you already have local data in IndexedDB, keep it.
-2. Open the app → **Fă-ți un cont** / login.
+2. Open the app → **Create an account** / Sign in.
 3. If local data exists and cloud is empty → automatic migrate (`merge`, idempotent upsert by id + `user_id`).
-4. If both local and cloud have data → choose **Unește / Folosește cloud / Folosește local**.
+4. If both local and cloud have data → choose **Merge / Prefer cloud / Prefer local**.
 5. IndexedDB is **not deleted**; after success the UI hydrates from Neon for that user.
 6. Reload → data comes from Neon snapshot filtered by `user_id`.
 7. Log in as a second account → you must not see the first account’s rows.

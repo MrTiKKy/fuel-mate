@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AppHeader } from "@/components/layout/app-header";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { Section } from "@/components/shared/section";
 import { StatCard } from "@/components/shared/stat-card";
@@ -34,6 +35,8 @@ export function FuelPageClient() {
     stats,
     isLoading,
     isPending,
+    error,
+    refresh,
     selectCar,
     createEntry,
     updateEntry,
@@ -89,7 +92,15 @@ export function FuelPageClient() {
       />
 
       <PageContainer className="space-y-5">
-        {cars.length > 0 ? (
+        {!isLoading && error ? (
+          <LoadErrorState
+            message={error}
+            onRetry={() => void refresh()}
+            isRetrying={isLoading}
+          />
+        ) : null}
+
+        {!error && cars.length > 0 ? (
           <div className="space-y-3">
             <Select
               value={selectedCarId}
@@ -158,16 +169,18 @@ export function FuelPageClient() {
           </div>
         ) : null}
 
-        <FuelList
-          entries={entries}
-          cars={cars}
-          isLoading={isLoading}
-          onAdd={openCreate}
-          onAction={handleAction}
-        />
+        {!error ? (
+          <FuelList
+            entries={entries}
+            cars={cars}
+            isLoading={isLoading}
+            onAdd={openCreate}
+            onAction={handleAction}
+          />
+        ) : null}
       </PageContainer>
 
-      {cars.length > 0 ? <FuelFab onClick={openCreate} /> : null}
+      {!error && cars.length > 0 ? <FuelFab onClick={openCreate} /> : null}
 
       <FuelFormSheet
         open={sheetOpen}

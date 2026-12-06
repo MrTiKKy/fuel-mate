@@ -23,6 +23,7 @@ export function useCars() {
   const [isPending, startTransition] = useTransition();
 
   const refresh = useCallback(async () => {
+    setState((prev) => ({ ...prev, isLoading: true, error: null }));
     try {
       const [cars, activeCarId] = await Promise.all([
         carsRepo.getCars(),

@@ -100,7 +100,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 | Sev | Issue | File:line | Suggested fix |
 | --- | --- | --- | --- |
-| **high** | Load `error` is set in the hook but never rendered — failed IDB read looks like empty stats | `use-statistics.ts:22-45`, `statistics-page-client.tsx:43-60` (omits `error`) | Surface error + retry via `refresh`; do not fall through to “No statistics yet” — **done** |
+| **high** | ~~Load `error` never rendered~~ | `use-statistics` + page client | **Done** — shared `LoadErrorState` + Retry (#16 + this PR) |
 | **high** | Currency displays ignore Settings — `formatCurrency(v)` defaults to RON; Fuel correctly uses `useCurrency()` | `statistics-page-client.tsx:128-139`, `stats-charts.tsx:71,157,219`, `stats-details.tsx:40,83,106`, `vehicle-comparison-grid.tsx:32` | Pass `useCurrency()` into every `formatCurrency` call |
 | **high** | Inline stats insights default `currency = "RON"`; selectors never pass currency | `services/insights.ts:25`, `selectors.ts:64-68` | Thread app currency into `generateInsights` / `buildStatisticsSnapshot` |
 | **med** | PDF export looks real but only toasts “coming soon” | `export.ts:79-87`, `stats-export-bar.tsx:59-70` | Hide or `disabled` + honest label; keep CSV/JSON — **done** (#10) |

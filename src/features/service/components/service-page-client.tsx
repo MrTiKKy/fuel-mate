@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Droplets, Wrench } from "lucide-react";
 import { AppHeader } from "@/components/layout/app-header";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { SectionHeader } from "@/features/dashboard/components/section-header";
 import { SummaryCard } from "@/features/dashboard/components/summary-card";
@@ -32,6 +33,8 @@ export function ServicePageClient() {
     stats,
     isLoading,
     isPending,
+    error,
+    refresh,
     createRecord,
     updateRecord,
     deleteRecord,
@@ -86,7 +89,15 @@ export function ServicePageClient() {
       />
 
       <PageContainer className="space-y-5">
-        {cars.length > 0 ? (
+        {!isLoading && error ? (
+          <LoadErrorState
+            message={error}
+            onRetry={() => void refresh()}
+            isRetrying={isLoading}
+          />
+        ) : null}
+
+        {!error && cars.length > 0 ? (
           <>
             <ServiceFiltersBar
               cars={cars}
@@ -131,17 +142,21 @@ export function ServicePageClient() {
           </>
         ) : null}
 
-        <ServiceList
-          cars={cars}
-          grouped={grouped}
-          fuelEntries={fuelEntries}
-          isLoading={isLoading}
-          onAdd={openCreate}
-          onAction={handleAction}
-        />
+        {!error ? (
+          <ServiceList
+            cars={cars}
+            grouped={grouped}
+            fuelEntries={fuelEntries}
+            isLoading={isLoading}
+            onAdd={openCreate}
+            onAction={handleAction}
+          />
+        ) : null}
       </PageContainer>
 
-      {cars.length > 0 ? <ServiceFab onClick={openCreate} /> : null}
+      {!error && cars.length > 0 ? (
+        <ServiceFab onClick={openCreate} />
+      ) : null}
 
       <ServiceFormSheet
         open={sheetOpen}

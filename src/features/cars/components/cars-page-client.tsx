@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AppHeader } from "@/components/layout/app-header";
+import { LoadErrorState } from "@/components/shared/load-error-state";
 import { PageContainer } from "@/components/shared/page-container";
 import { CarFab } from "@/features/cars/components/car-fab";
 import { CarFormSheet } from "@/features/cars/components/car-form-sheet";
@@ -19,6 +20,8 @@ export function CarsPageClient() {
     activeCarId,
     isLoading,
     isPending,
+    error,
+    refresh,
     createCar,
     updateCar,
     deleteCar,
@@ -81,16 +84,26 @@ export function CarsPageClient() {
       />
 
       <PageContainer>
-        <CarList
-          cars={cars}
-          activeCarId={activeCarId}
-          isLoading={isLoading}
-          onAdd={openCreate}
-          onAction={handleAction}
-        />
+        {!isLoading && error ? (
+          <LoadErrorState
+            message={error}
+            onRetry={() => void refresh()}
+            isRetrying={isLoading}
+          />
+        ) : null}
+
+        {!error ? (
+          <CarList
+            cars={cars}
+            activeCarId={activeCarId}
+            isLoading={isLoading}
+            onAdd={openCreate}
+            onAction={handleAction}
+          />
+        ) : null}
       </PageContainer>
 
-      <CarFab onClick={openCreate} />
+      {!error ? <CarFab onClick={openCreate} /> : null}
 
       <CarFormSheet
         open={sheetOpen}

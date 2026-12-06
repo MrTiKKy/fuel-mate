@@ -20,7 +20,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 **Current state.** IndexedDB-backed via `useDashboard` / `buildDashboardSnapshot`. Empty states for no cars / no fuel / no activity are solid. Pull-to-refresh, skeletons, ReminderBoard + documents + insights sections use real data. Currency partially wired via shared formatters / `useCurrency` on some cards.
 
 **Gaps / bugs / missing.**
-- Hook exposes `error`, but the page **never renders** it — IDB failure looks like an empty garage (`ui-review` / dashboard review).
+- ~~Hook exposes `error`, but the page never renders it~~ — **done:** shared `LoadErrorState` + Retry on Dashboard list load.
 - Summary vs “Monthly overview” can duplicate the same fuel cost / distance / avg consumption.
 - Insights unlock copy historically hardcodes thresholds; prefer shared constants + progress (insights open PRs / dashboard section).
 - Greeting emoji and uneven 5-KPI grid remain polish nits.
@@ -69,7 +69,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 **Current state.** Full CRUD + active car. **Detail Statistics are now computed from the fuel log** (`computeCarStats`) — Placeholder zeros removed. Empty garage + FAB solid.
 
 **Gaps / bugs / missing.**
-- List/detail hooks return `error` but clients often don’t surface it.
+- ~~List hooks return `error` but clients don’t surface it~~ — **done** on Cars list (`LoadErrorState`). Detail pages still a follow-up.
 - Card navigation is pointer/long-press heavy; keyboard/`Link` semantics weak.
 - Distance/currency on detail may still ignore Settings units in spots (`en-US` / bare `km`).
 - Long-press actions are undiscoverable vs visible overflow menu.
@@ -93,7 +93,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 **Current state.** Strong domain math (`calculateEntryMetrics`, `computeFuelStats`). Currency on cards/detail via `useCurrency`. Empty states for no car / no entries. Cloud push after writes when in cloud mode.
 
 **Gaps / bugs / missing.**
-- List/detail `error` often unused → failures look empty/not-found.
+- ~~List `error` unused~~ — **done** on Fuel list (`LoadErrorState`). Detail page still a follow-up.
 - List cards not reliably keyboard-accessible (article + long-press pattern).
 - Page-level summary stats historically ignored currency/locale in places (verify remaining hardcodes).
 - Dense 6-stat grid on mobile; “This vehicle” labeling vague next to the select.
@@ -114,18 +114,18 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Real usage.** Open Stats → filter vehicle/period → read overview → expand charts/details → export CSV/JSON.
 
-**Current state.** Series built from real IDB fuel (`buildMonthlySeries`, etc.) — **no demo chart data**. Custom range validation + pie clarity improved (#19). PDF stub **removed** (CSV/JSON only). Shared formatters respect Settings more after #11. Hook has `error`, but page client **still omits** it.
+**Current state.** Series built from real IDB fuel (`buildMonthlySeries`, etc.) — **no demo chart data**. Custom range validation + pie clarity improved (#19). PDF stub **removed** (CSV/JSON only). Shared formatters respect Settings more after #11. Load `error` + Retry via shared `LoadErrorState`.
 
 **Gaps / bugs / missing.**
-- Load error not rendered (looks like empty stats).
-- Fuel cost history maps `station: undefined` → UI always shows **“No station”** (`series.ts` / `stats-details`) — misleading.
+- ~~Load error not rendered~~ — **done** (shared `LoadErrorState`; started in #16).
+- ~~Fuel cost history always “No station”~~ — **done** (#16 maps `fuelStation` / omits when absent).
 - Page “Insights” / highlights use a **weaker separate engine** from `/insights` — naming collision.
 - History truncates (e.g. 12) without “show more.”
 - Overview card count can leave awkward grid rows; some locale hardcodes may remain.
 
-**Confusing UX.** “Insights” on Stats vs full Insights product. “No station” looks like missing data quality.
+**Confusing UX.** “Insights” on Stats vs full Insights product — naming collision remains.
 
-**Hardcoded / fake.** Charts **real**. “No station” line is **misleading chrome**. Currency defaults largely fixed; re-audit any leftover RON/`en-US`.
+**Hardcoded / fake.** Charts **real**. Station line honesty fixed in #16. Currency defaults largely fixed; re-audit any leftover RON/`en-US`.
 
 **Ideal fit.** Error+retry; omit station when absent; rename Highlights or deep-link to Insights; Settings locale/units everywhere; expandable history; clear empty vs filtered-empty.
 
@@ -293,7 +293,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Gaps / bugs / missing.**
 - Filtered-empty can look like true-empty.
-- Hook `error` often unsurfaced; cards weak keyboard access.
+- ~~Hook `error` unsurfaced on list~~ — **done** (`LoadErrorState`). Cards still weak keyboard access.
 - Search copy historically mentioned fields not on the form (verify current placeholder).
 - Dense filters on mobile.
 
@@ -315,7 +315,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Current state.** IDB + `documentFiles`; cloud blob path is MVP/fragile for large attachments. Empty “needs vehicle” is good.
 
-**Gaps.** Attachment cloud round-trip incomplete; dense filters on xs; load errors may be silent; expiry insights should deep-link here.
+**Gaps.** Attachment cloud round-trip incomplete; dense filters on xs; ~~load errors silent~~ — **done** (`error` on `useDocuments` + `LoadErrorState`); expiry insights should deep-link here.
 
 **Confusing UX.** Users may expect full cloud backup of large PDFs/photos — not reliably true yet.
 
@@ -387,9 +387,9 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 Ordered for **user trust first**, then polish. Prefer small PRs. Skip paid/Vercel/env/secrets/destructive DB.
 
-1. **Surface load errors + retry** on Dashboard, Statistics, Fuel, Service, Documents, Cars (hooks already often expose `error`).
-2. **Statistics honesty leftovers** — stop always-“No station”; rename/clarify Stats “Insights” vs `/insights`.
-3. **Land / finish in-flight UI polish PRs** (#15–22) without starting net-new UI slices until product docs land (Andi direction).
+1. ~~**Surface load errors + retry** on Dashboard, Statistics, Fuel, Service, Documents, Cars~~ — **done** (shared `LoadErrorState`; list pages). Detail-route errors still optional follow-up.
+2. **Statistics honesty leftovers** — rename/clarify Stats “Insights” vs `/insights` (“No station” done in #16).
+3. **Land / finish in-flight UI polish PRs** (#15–22) without expanding scope.
 4. **Calculators honesty** — prefill from active car; inline validation; toolbar/Duplicate naming; hub emoji → Lucide (if not merged).
 5. **Insights actionability** — unlock progress + CTAs; deep links on cards; shared threshold constants (if not merged).
 6. **Keyboard / Link semantics** on Fuel, Service, Cars list cards.

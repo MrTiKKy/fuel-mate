@@ -18,10 +18,12 @@ export function useDocuments() {
     DEFAULT_DOCUMENT_FILTERS,
   );
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const refresh = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const [nextCars, nextDocs] = await Promise.all([
         carsRepo.getCars(),
@@ -29,10 +31,11 @@ export function useDocuments() {
       ]);
       setCars(nextCars);
       setDocuments(nextDocs);
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to load documents",
-      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to load documents";
+      setError(message);
+      toast.error(message);
     } finally {
       setIsLoading(false);
     }
@@ -106,6 +109,7 @@ export function useDocuments() {
     reminders,
     isLoading,
     isPending,
+    error,
     refresh,
     createDocument,
     updateDocument,

@@ -119,6 +119,9 @@ Keep `docs/roadmap.md` updated (Goals / Next / Done) whenever priorities shift o
 | Doc | Purpose |
 | --- | --- |
 | `docs/roadmap.md` | Goals / Next / Done — living product plan |
+| `docs/product.md` | Product purpose, users, JTBD, journeys (Research) |
+| `docs/features.md` | Per-feature purpose, usage, gaps, ideal fit (Architect) |
+| `docs/ui-review.md` | Route UI / fake-data findings |
 | `docs/architecture.md` | Current architecture (as built), risks, debt |
 | `docs/backlog.md` | Known gaps + **`needs Andi`** items |
 | `docs/database.md` | Neon / IndexedDB notes |

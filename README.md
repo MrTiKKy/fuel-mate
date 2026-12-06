@@ -20,10 +20,9 @@ Copy `.env.example` → `.env.local`:
 DATABASE_URL=postgresql://...neon...
 AUTH_SECRET=generate-with-openssl-rand-hex-32
 AUTH_URL=http://localhost:3000
-USE_CLOUD_DB=true
 ```
 
-Vercel: set the same keys in Project → Environment Variables.
+Vercel: set the same keys in Project → Environment Variables. Local-only mode is guest entry + `data-mode` (ADR 0004), not an env flag.
 
 Generate secret:
 

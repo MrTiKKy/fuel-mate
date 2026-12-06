@@ -16,13 +16,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import { ChartCard } from "@/features/statistics/components/chart-card";
 import type {
   ConsumptionTrendPoint,
   CostByVehiclePoint,
   MonthSeriesPoint,
 } from "@/features/statistics/services/series";
-import { formatCurrency, formatNumber } from "@/lib/formatters";
 
 const CHART_PRIMARY = "oklch(0.72 0.13 195)";
 const CHART_SECONDARY = "oklch(0.7 0.14 145)";
@@ -53,6 +53,8 @@ export function StatsCharts({
   consumptionTrend,
   costByVehicle,
 }: StatsChartsProps) {
+  const fmt = useFormatters();
+
   return (
     <div className="space-y-4">
       <ChartCard
@@ -67,10 +69,7 @@ export function StatsCharts({
             <YAxis tick={{ fill: CHART_MUTED, fontSize: 11 }} width={40} />
             <Tooltip
               contentStyle={tooltipStyle}
-              formatter={(value) => [
-                formatCurrency(Number(value ?? 0)),
-                "Cost",
-              ]}
+              formatter={(value) => [fmt.money(Number(value ?? 0)), "Cost"]}
             />
             <Bar dataKey="fuelCost" fill={CHART_PRIMARY} radius={[8, 8, 0, 0]} />
           </BarChart>
@@ -79,7 +78,7 @@ export function StatsCharts({
 
       <ChartCard
         title="Distance per month"
-        description="Odometer span in each month"
+        description="Span recorded in each month"
         empty={monthly.every((m) => m.distance === 0)}
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -96,7 +95,7 @@ export function StatsCharts({
             <Tooltip
               contentStyle={tooltipStyle}
               formatter={(value) => [
-                `${formatNumber(Number(value ?? 0), "en-US", 0)} km`,
+                fmt.distance(Number(value ?? 0)),
                 "Distance",
               ]}
             />
@@ -125,7 +124,7 @@ export function StatsCharts({
             <Tooltip
               contentStyle={tooltipStyle}
               formatter={(value) => [
-                `${Number(value ?? 0).toFixed(2)} L/100km`,
+                fmt.consumption(Number(value ?? 0)),
                 "Consumption",
               ]}
             />
@@ -154,8 +153,8 @@ export function StatsCharts({
             <Tooltip
               contentStyle={tooltipStyle}
               formatter={(value) => [
-                formatCurrency(Number(value ?? 0)),
-                "Avg / L",
+                fmt.pricePerVolume(Number(value ?? 0)),
+                "Avg price",
               ]}
             />
             <Line
@@ -170,7 +169,7 @@ export function StatsCharts({
       </ChartCard>
 
       <ChartCard
-        title="Liters purchased"
+        title="Volume purchased"
         description="Volume by month"
         empty={monthly.every((m) => m.liters === 0)}
       >
@@ -182,8 +181,8 @@ export function StatsCharts({
             <Tooltip
               contentStyle={tooltipStyle}
               formatter={(value) => [
-                `${formatNumber(Number(value ?? 0), "en-US", 1)} L`,
-                "Liters",
+                fmt.volume(Number(value ?? 0)),
+                "Volume",
               ]}
             />
             <Bar dataKey="liters" fill={CHART_SECONDARY} radius={[8, 8, 0, 0]} />
@@ -216,7 +215,7 @@ export function StatsCharts({
             <Tooltip
               contentStyle={tooltipStyle}
               formatter={(value, name) => [
-                formatCurrency(Number(value ?? 0)),
+                fmt.money(Number(value ?? 0)),
                 String(name),
               ]}
             />

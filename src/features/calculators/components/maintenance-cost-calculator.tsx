@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useCurrency } from "@/components/providers/app-settings-provider";
 import { FloatingField } from "@/components/shared/floating-field";
 import { CalculatorShell } from "@/features/calculators/components/calculator-shell";
 import { useCalculatorSession } from "@/features/calculators/hooks/use-calculator-session";
@@ -20,6 +21,7 @@ const INITIAL = {
 };
 
 export function MaintenanceCostCalculator() {
+  const currency = useCurrency();
   const {
     values,
     setField,
@@ -58,11 +60,11 @@ export function MaintenanceCostCalculator() {
     return [
       {
         label: "Monthly total",
-        value: formatCalcCurrency(calc.monthlyTotal),
+        value: formatCalcCurrency(calc.monthlyTotal, currency),
       },
       {
         label: "Yearly total",
-        value: formatCalcCurrency(calc.yearlyTotal),
+        value: formatCalcCurrency(calc.yearlyTotal, currency),
         emphasize: true,
       },
       {
@@ -70,10 +72,10 @@ export function MaintenanceCostCalculator() {
         value:
           calc.costPerKm == null
             ? "Add yearly distance"
-            : formatCalcCurrency(calc.costPerKm),
+            : formatCalcCurrency(calc.costPerKm, currency),
       },
     ];
-  }, [values, hasInput]);
+  }, [values, hasInput, currency]);
 
   return (
     <CalculatorShell

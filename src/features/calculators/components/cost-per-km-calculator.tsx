@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useCurrency } from "@/components/providers/app-settings-provider";
 import { FloatingField } from "@/components/shared/floating-field";
 import { CalculatorShell } from "@/features/calculators/components/calculator-shell";
 import { useCalculatorSession } from "@/features/calculators/hooks/use-calculator-session";
@@ -17,6 +18,7 @@ const INITIAL = {
 };
 
 export function CostPerKmCalculator() {
+  const currency = useCurrency();
   const {
     values,
     setField,
@@ -42,15 +44,15 @@ export function CostPerKmCalculator() {
     return [
       {
         label: "Cost per km",
-        value: formatCalcCurrency(calc.costPerKm),
+        value: formatCalcCurrency(calc.costPerKm, currency),
         emphasize: true,
       },
       {
         label: "Cost per 100 km",
-        value: formatCalcCurrency(calc.costPer100Km),
+        value: formatCalcCurrency(calc.costPer100Km, currency),
       },
     ];
-  }, [values]);
+  }, [values, currency]);
 
   return (
     <CalculatorShell
@@ -75,7 +77,7 @@ export function CostPerKmCalculator() {
       />
       <FloatingField
         label="Fuel price"
-        suffix="/L"
+        suffix={`${currency}/L`}
         value={values.fuelPrice}
         onChange={(value) => setField("fuelPrice", value)}
         min={0}

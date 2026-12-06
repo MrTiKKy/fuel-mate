@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import type { Car, FuelEntry } from "@/types";
 import * as carsRepo from "@/features/cars/repository";
 import * as fuelRepo from "@/features/fuel/repository";
@@ -15,6 +16,7 @@ import {
 } from "@/features/statistics/selectors";
 
 export function useStatistics() {
+  const fmt = useFormatters();
   const [cars, setCars] = useState<Car[]>([]);
   const [entries, setEntries] = useState<FuelEntry[]>([]);
   const [filters, setFilters] = useState<StatsFilters>(DEFAULT_STATS_FILTERS);
@@ -54,8 +56,23 @@ export function useStatistics() {
 
   const snapshot: StatisticsSnapshot = useMemo(() => {
     if (isLoading && entries.length === 0) return EMPTY_STATISTICS_SNAPSHOT;
-    return buildStatisticsSnapshot({ entries, cars, filters });
-  }, [entries, cars, filters, isLoading]);
+    return buildStatisticsSnapshot({
+      entries,
+      cars,
+      filters,
+      currency: fmt.currency,
+      distanceUnit: fmt.distanceUnit,
+      volumeUnit: fmt.volumeUnit,
+    });
+  }, [
+    entries,
+    cars,
+    filters,
+    isLoading,
+    fmt.currency,
+    fmt.distanceUnit,
+    fmt.volumeUnit,
+  ]);
 
   const updateFilters = useCallback((partial: Partial<StatsFilters>) => {
     setFilters((prev) => ({ ...prev, ...partial }));

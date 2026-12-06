@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { formatCurrency, formatDistance, formatNumber } from "@/lib/formatters";
-import { formatConsumptionValue, formatFuelDate } from "@/features/fuel/utils";
+import { useFormatters } from "@/components/providers/app-settings-provider";
+import { formatFuelDate } from "@/features/fuel/utils";
 import type { StatisticsSnapshot } from "@/features/statistics/selectors";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +18,8 @@ type StatsDetailsProps = {
 };
 
 export function StatsDetails({ snapshot }: StatsDetailsProps) {
+  const fmt = useFormatters();
+
   return (
     <div className="space-y-2">
       <Expandable title="Fuel cost history">
@@ -33,11 +35,11 @@ export function StatsDetails({ snapshot }: StatsDetailsProps) {
                 <div className="min-w-0">
                   <p className="font-medium">{formatFuelDate(row.date)}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {row.station || "No station"} · {row.liters.toFixed(1)} L
+                    {row.station || "No station"} · {fmt.volume(row.liters)}
                   </p>
                 </div>
                 <p className="shrink-0 font-medium">
-                  {formatCurrency(row.totalCost)}
+                  {fmt.money(row.totalCost)}
                 </p>
               </li>
             ))}
@@ -58,11 +60,11 @@ export function StatsDetails({ snapshot }: StatsDetailsProps) {
                 <div>
                   <p className="font-medium">{formatFuelDate(row.date)}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDistance(row.distance)} · {row.liters.toFixed(1)} L
+                    {fmt.distance(row.distance)} · {fmt.volume(row.liters)}
                   </p>
                 </div>
                 <p className="font-medium">
-                  {formatConsumptionValue(row.consumption)}
+                  {fmt.consumption(row.consumption)}
                 </p>
               </li>
             ))}
@@ -79,13 +81,11 @@ export function StatsDetails({ snapshot }: StatsDetailsProps) {
               <li key={row.key} className="rounded-xl bg-muted/40 px-3 py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium">{row.label}</p>
-                  <p className="text-sm font-medium">
-                    {formatCurrency(row.fuelCost)}
-                  </p>
+                  <p className="text-sm font-medium">{fmt.money(row.fuelCost)}</p>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {formatDistance(row.distance)} ·{" "}
-                  {formatNumber(row.liters, "en-US", 1)} L · {row.stops} stops
+                  {fmt.distance(row.distance)} · {fmt.volume(row.liters)} ·{" "}
+                  {row.stops} stops
                 </p>
               </li>
             ))}
@@ -102,15 +102,13 @@ export function StatsDetails({ snapshot }: StatsDetailsProps) {
               <li key={row.key} className="rounded-xl bg-muted/40 px-3 py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-sm font-medium">{row.label}</p>
-                  <p className="text-sm font-medium">
-                    {formatCurrency(row.fuelCost)}
-                  </p>
+                  <p className="text-sm font-medium">{fmt.money(row.fuelCost)}</p>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {formatDistance(row.distance)} ·{" "}
-                  {formatNumber(row.liters, "en-US", 1)} L · {row.stops} stops
+                  {fmt.distance(row.distance)} · {fmt.volume(row.liters)} ·{" "}
+                  {row.stops} stops
                   {row.avgConsumption > 0
-                    ? ` · ${row.avgConsumption.toFixed(2)} L/100km`
+                    ? ` · ${fmt.consumption(row.avgConsumption)}`
                     : ""}
                 </p>
               </li>

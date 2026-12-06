@@ -9,7 +9,20 @@ import {
   useState,
 } from "react";
 import { DEFAULT_SETTINGS, getSettings } from "@/lib/db";
-import type { AppSettings, CurrencyCode } from "@/types";
+import {
+  formatConsumption,
+  formatCurrency,
+  formatDistance,
+  formatNumber,
+  formatVolume,
+} from "@/lib/formatters";
+import type {
+  AppSettings,
+  ConsumptionUnit,
+  CurrencyCode,
+  DistanceUnit,
+  VolumeUnit,
+} from "@/types";
 
 type AppSettingsContextValue = {
   settings: AppSettings;
@@ -17,6 +30,19 @@ type AppSettingsContextValue = {
   isLoading: boolean;
   refreshSettings: () => Promise<void>;
   setSettingsLocal: (next: AppSettings) => void;
+};
+
+export type SettingsFormatters = {
+  currency: CurrencyCode;
+  distanceUnit: DistanceUnit;
+  volumeUnit: VolumeUnit;
+  consumptionUnit: ConsumptionUnit;
+  money: (value: number) => string;
+  number: (value: number, fractionDigits?: number) => string;
+  distance: (valueKm: number) => string;
+  volume: (valueLiters: number) => string;
+  consumption: (valueLPer100km: number) => string;
+  pricePerVolume: (value: number) => string;
 };
 
 const AppSettingsContext = createContext<AppSettingsContextValue | null>(null);
@@ -81,6 +107,35 @@ export function useAppSettingsContext() {
 export function useCurrency(): CurrencyCode {
   const ctx = useContext(AppSettingsContext);
   return ctx?.currency ?? DEFAULT_SETTINGS.currency;
+}
+
+/** Settings-aware money / distance / volume / consumption formatters. */
+export function useFormatters(): SettingsFormatters {
+  const ctx = useContext(AppSettingsContext);
+  const settings = ctx?.settings ?? DEFAULT_SETTINGS;
+  const currency = settings.currency;
+  const distanceUnit = settings.distanceUnit;
+  const volumeUnit = settings.volumeUnit;
+  const consumptionUnit = settings.consumptionUnit;
+
+  return useMemo(
+    () => ({
+      currency,
+      distanceUnit,
+      volumeUnit,
+      consumptionUnit,
+      money: (value: number) => formatCurrency(value, currency),
+      number: (value: number, fractionDigits = 1) =>
+        formatNumber(value, undefined, fractionDigits),
+      distance: (valueKm: number) => formatDistance(valueKm, distanceUnit),
+      volume: (valueLiters: number) => formatVolume(valueLiters, volumeUnit),
+      consumption: (valueLPer100km: number) =>
+        formatConsumption(valueLPer100km, consumptionUnit),
+      pricePerVolume: (value: number) =>
+        `${formatCurrency(value, currency)}/${volumeUnit === "gal" ? "gal" : "L"}`,
+    }),
+    [currency, distanceUnit, volumeUnit, consumptionUnit],
+  );
 }
 
 /** Notify the app that settings changed so all screens refresh currency etc. */

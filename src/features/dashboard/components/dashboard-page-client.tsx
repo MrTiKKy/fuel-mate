@@ -27,8 +27,7 @@ import { VehicleCard } from "@/features/dashboard/components/vehicle-card";
 import { ReminderBoard } from "@/features/dashboard/components/reminder-board";
 import { useDashboard } from "@/features/dashboard/hooks/use-dashboard";
 import { useInsights } from "@/features/insights/hooks/use-insights";
-import { useCurrency } from "@/components/providers/app-settings-provider";
-import { formatCurrency, formatDistance, formatNumber } from "@/lib/formatters";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 
 export function DashboardPageClient() {
   const {
@@ -52,7 +51,7 @@ export function DashboardPageClient() {
     isLoading: insightsLoading,
     refresh: refreshInsights,
   } = useInsights();
-  const currency = useCurrency();
+  const fmt = useFormatters();
 
   const hasCars = cars.length > 0;
   const hasFuel = entryCount > 0;
@@ -136,17 +135,17 @@ export function DashboardPageClient() {
                       label="Avg. consumption"
                       value={
                         overallStats.averageConsumption > 0
-                          ? `${overallStats.averageConsumption.toFixed(2)}`
+                          ? fmt.consumption(overallStats.averageConsumption)
                           : "—"
                       }
-                      hint="L/100km"
+                      hint="Overall"
                       icon={Gauge}
                     />
                     <SummaryCard
                       label="Cost / 100 km"
                       value={
                         overallStats.costPer100Km > 0
-                          ? formatCurrency(overallStats.costPer100Km, currency)
+                          ? fmt.money(overallStats.costPer100Km)
                           : "—"
                       }
                       hint="Average"
@@ -154,19 +153,19 @@ export function DashboardPageClient() {
                     />
                     <SummaryCard
                       label="Fuel cost"
-                      value={formatCurrency(monthlyStats.totalFuelCost, currency)}
+                      value={fmt.money(monthlyStats.totalFuelCost)}
                       hint="This month"
                       icon={Fuel}
                     />
                     <SummaryCard
                       label="Distance"
-                      value={formatDistance(monthlyStats.distanceTravelled)}
+                      value={fmt.distance(monthlyStats.distanceTravelled)}
                       hint="This month"
                       icon={Route}
                     />
                     <SummaryCard
                       label="Fuel entries"
-                      value={formatNumber(entryCount, "en-US", 0)}
+                      value={fmt.number(entryCount, 0)}
                       hint="This vehicle"
                       className="col-span-2 sm:col-span-1"
                     />
@@ -197,21 +196,21 @@ export function DashboardPageClient() {
                   <div className="grid grid-cols-2 gap-3">
                     <SummaryCard
                       label="Fuel cost"
-                      value={formatCurrency(monthlyStats.totalFuelCost, currency)}
+                      value={fmt.money(monthlyStats.totalFuelCost)}
                     />
                     <SummaryCard
                       label="Distance"
-                      value={formatDistance(monthlyStats.distanceTravelled)}
+                      value={fmt.distance(monthlyStats.distanceTravelled)}
                     />
                     <SummaryCard
-                      label="Liters"
-                      value={`${formatNumber(monthlyStats.totalLiters, "en-US", 1)} L`}
+                      label="Volume"
+                      value={fmt.volume(monthlyStats.totalLiters)}
                     />
                     <SummaryCard
                       label="Avg. consumption"
                       value={
                         monthlyStats.averageConsumption > 0
-                          ? `${monthlyStats.averageConsumption.toFixed(2)} L/100km`
+                          ? fmt.consumption(monthlyStats.averageConsumption)
                           : "—"
                       }
                     />

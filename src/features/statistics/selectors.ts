@@ -40,6 +40,9 @@ export function buildStatisticsSnapshot(input: {
   cars: Car[];
   filters?: StatsFilters;
   now?: Date;
+  currency?: string;
+  distanceUnit?: import("@/types").DistanceUnit;
+  volumeUnit?: import("@/types").VolumeUnit;
 }): StatisticsSnapshot {
   const filters = input.filters ?? DEFAULT_STATS_FILTERS;
   const filteredEntries = filterFuelEntries(
@@ -65,6 +68,9 @@ export function buildStatisticsSnapshot(input: {
       entries: filteredEntries,
       stats,
       monthly,
+      currency: input.currency,
+      distanceUnit: input.distanceUnit,
+      volumeUnit: input.volumeUnit,
     }),
     fuelCostHistory: buildFuelCostHistory(filteredEntries),
     consumptionHistory: buildConsumptionHistory(filteredEntries),

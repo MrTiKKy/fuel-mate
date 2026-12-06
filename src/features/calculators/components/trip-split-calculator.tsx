@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useCurrency } from "@/components/providers/app-settings-provider";
 import { FloatingField } from "@/components/shared/floating-field";
 import { CalculatorShell } from "@/features/calculators/components/calculator-shell";
 import { useCalculatorSession } from "@/features/calculators/hooks/use-calculator-session";
@@ -18,6 +19,7 @@ const INITIAL = {
 };
 
 export function TripSplitCalculator() {
+  const currency = useCurrency();
   const {
     values,
     setField,
@@ -58,7 +60,7 @@ export function TripSplitCalculator() {
     const rows = [
       {
         label: "Cost per person",
-        value: formatCalcCurrency(calc.costPerPerson),
+        value: formatCalcCurrency(calc.costPerPerson, currency),
         emphasize: true,
       },
       {
@@ -71,14 +73,14 @@ export function TripSplitCalculator() {
       calc.shares.forEach((share, index) => {
         rows.push({
           label: `Person ${index + 1}`,
-          value: formatCalcCurrency(share),
+          value: formatCalcCurrency(share, currency),
           emphasize: false,
         });
       });
     }
 
     return rows;
-  }, [values]);
+  }, [values, currency]);
 
   return (
     <CalculatorShell

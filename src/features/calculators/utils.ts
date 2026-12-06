@@ -1,6 +1,8 @@
 /** Pure calculator math — no UI side effects. */
 
+import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { parseLocaleNumber } from "@/lib/numbers";
+import type { CurrencyCode } from "@/types";
 
 export function parsePositive(value: string): number | null {
   if (value.trim() === "") return null;
@@ -127,26 +129,16 @@ export function calcMaintenance(input: {
 export function formatCalcNumber(
   value: number,
   fractionDigits = 2,
-  locale = "en-US",
 ): string {
-  if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(locale, {
-    maximumFractionDigits: fractionDigits,
-    minimumFractionDigits: 0,
-  }).format(value);
+  return formatNumber(value, undefined, fractionDigits);
 }
 
+/** Prefer passing Settings currency via `useCurrency()`. */
 export function formatCalcCurrency(
   value: number,
-  currency = "RON",
-  locale = "ro-RO",
+  currency: CurrencyCode | string,
 ): string {
-  if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return formatCurrency(value, currency);
 }
 
 export function buildResultsClipboard(

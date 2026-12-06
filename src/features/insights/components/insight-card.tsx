@@ -7,7 +7,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import type { Insight } from "@/types";
+import { INSIGHTS_UNLOCK_THRESHOLDS } from "@/features/insights/engine/generator";
+import type { Insight, InsightsUnlockStatus } from "@/types";
 
 export function InsightCard({
   insight,
@@ -54,13 +55,85 @@ export function InsightCard({
   );
 }
 
-export function InsightsLockedState() {
+function UnlockProgressRow({
+  label,
+  value,
+  target,
+}: {
+  label: string;
+  value: number;
+  target: number;
+}) {
+  const capped = Math.min(value, target);
+  const percent = target > 0 ? Math.min(100, (capped / target) * 100) : 0;
+
+  return (
+    <div className="space-y-1.5 text-left">
+      <div className="flex items-center justify-between gap-3 text-xs">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="font-medium tabular-nums">
+          {capped}/{target}
+        </span>
+      </div>
+      <div
+        className="h-1.5 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={target}
+        aria-valuenow={capped}
+        aria-label={label}
+      >
+        <div
+          className="h-full rounded-full bg-primary transition-[width] duration-300"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function InsightsLockedState({
+  unlock,
+}: {
+  unlock: InsightsUnlockStatus;
+}) {
+  const { minFuel, minExpenses, minMonths } = INSIGHTS_UNLOCK_THRESHOLDS;
+
   return (
     <EmptyState
       icon={Sparkles}
       title="Keep using Garage+ to unlock personalized insights."
-      description="Insights appear after about 3 months of history, or 10 fuel entries / expenses — all calculated on your device."
+      description={`Unlock with about ${minMonths} months of history, or ${minFuel} fuel entries, or ${minExpenses} fuel+service expenses — calculated on your device.`}
       suggestion="No AI. Pure local math from your garage data."
+      action={
+        <div className="mx-auto w-full max-w-sm space-y-4">
+          <div className="space-y-3 rounded-2xl border border-border/60 bg-card/70 px-4 py-3 text-left">
+            <UnlockProgressRow
+              label="Fuel entries"
+              value={unlock.fuelEntries}
+              target={minFuel}
+            />
+            <UnlockProgressRow
+              label="Fuel + service expenses"
+              value={unlock.expenses}
+              target={minExpenses}
+            />
+            <UnlockProgressRow
+              label="Months of history"
+              value={unlock.monthsOfData}
+              target={minMonths}
+            />
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
+            <Button asChild className="h-11 rounded-xl px-5">
+              <Link href="/fuel">Add fuel entry</Link>
+            </Button>
+            <Button asChild variant="secondary" className="h-11 rounded-xl px-5">
+              <Link href="/service">Log service</Link>
+            </Button>
+          </div>
+        </div>
+      }
     />
   );
 }

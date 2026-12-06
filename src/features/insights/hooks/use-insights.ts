@@ -25,9 +25,11 @@ export function useInsights() {
   const currency = useCurrency();
   const [result, setResult] = useState<InsightEngineResult>(empty);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const [cars, fuelEntries, serviceRecords, documents] = await Promise.all([
         carsRepo.getCars(),
@@ -45,6 +47,8 @@ export function useInsights() {
         documents,
       });
       setResult(next);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load insights");
     } finally {
       setIsLoading(false);
     }
@@ -54,5 +58,5 @@ export function useInsights() {
     void refresh();
   }, [refresh]);
 
-  return { ...result, isLoading, refresh };
+  return { ...result, isLoading, error, refresh };
 }

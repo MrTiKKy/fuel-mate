@@ -139,15 +139,15 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 | Sev | Issue | File:line | Suggested fix |
 | --- | --- | --- | --- |
-| **med** | Locked state has **no CTA** and **no progress** toward unlock (fuel count / months), despite unlock object exposing those fields | `insight-card.tsx:57-65`, `generator.ts:13-47`, `insights-page-client.tsx:32` | Show progress (`fuelEntries`/`monthsOfData` vs mins) + links to `/fuel` or `/service` |
-| **med** | Hook swallows load failures — no `error` state / retry (unlike statistics hook) | `use-insights.ts:29-50` | Catch → set error; page shows retry |
+| **med** | Locked state has **no CTA** and **no progress** toward unlock (fuel count / months), despite unlock object exposing those fields | `insight-card.tsx:57-65`, `generator.ts:13-47`, `insights-page-client.tsx:32` | Show progress (`fuelEntries`/`monthsOfData` vs mins) + links to `/fuel` or `/service` — **done** |
+| **med** | Hook swallows load failures — no `error` state / retry (unlike statistics hook) | `use-insights.ts:29-50` | Catch → set error; page shows retry — **done** |
 | **med** | Insight cards are non-actionable (document expiry / maintenance gap don’t deep-link) | `insight-card.tsx:12-54`, rules e.g. `rules/index.ts:317-382` | Optional CTA by category → `/documents`, `/service`, `/fuel` |
 | **med** | Consumption copy hardcodes `L/100km` | `rules/index.ts:123` | Respect settings consumption unit |
-| **med** | Unlock math uses magic `MIN_MONTHS=3`, `MIN_FUEL/EXPENSES=10`, ~30-day months; copy says “about 3 months” but documents don’t count toward unlock | `generator.ts:9-37`, `insight-card.tsx:62` | Named constants shared with copy; clarify expenses = fuel+service only |
-| **low** | Empty-unlocked (“Looking good”) has no next-step CTA | `insights-page-client.tsx:34-41` | Soft CTA to keep logging |
+| **med** | Unlock math uses magic `MIN_MONTHS=3`, `MIN_FUEL/EXPENSES=10`, ~30-day months; copy says “about 3 months” but documents don’t count toward unlock | `generator.ts:9-37`, `insight-card.tsx:62` | Named constants shared with copy; clarify expenses = fuel+service only — **done** (`INSIGHTS_UNLOCK_THRESHOLDS`) |
+| **low** | Empty-unlocked (“Looking good”) has no next-step CTA | `insights-page-client.tsx:34-41` | Soft CTA to keep logging — **done** |
 | **low** | Severity/category badges are raw tokens (`vehicle_health`, `critical`) — dense on mobile | `insight-card.tsx:31-45` | Human labels; consider icon-only severity on xs |
-| **low** | Loading skeleton has no `aria-busy` (stats skeleton does) | `insights-page-client.tsx:24-29` vs `stats-skeleton.tsx:5` | Match stats a11y pattern |
-| **low** | Dashboard “Learn more” for locked insights just reopens same locked page | `insights-dashboard-section.tsx:57-63` (outside route but same feature) | Point to fuel/service logging instead |
+| **low** | Loading skeleton has no `aria-busy` (stats skeleton does) | `insights-page-client.tsx:24-29` vs `stats-skeleton.tsx:5` | Match stats a11y pattern — **done** |
+| **low** | Dashboard “Learn more” for locked insights just reopens same locked page | `insights-dashboard-section.tsx:57-63` (outside route but same feature) | Point to fuel/service logging instead — **done** |
 
 ### Calculators hub + tools + saved
 
@@ -219,9 +219,10 @@ Global (other areas):
 3. **Currency pass — Statistics + Calculators** (high) — thread `useCurrency()` through stats formatters + `formatCalcCurrency`; stop RON defaults on these screens  
 4. **Statistics honesty** (high/med) — surface load `error`; hide/disable PDF stub; stop “No station” fake line (`series.ts` / `stats-details.tsx`) — **done** (PDF in #10; error/station/history in honesty PR)  
 5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"` — **done**  
+6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook — **done**  
 
-6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook  
 7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify — **date/pie/htmlFor/history done**; locale unify still open (#11)  
+
 8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price (**prefill done**); settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate” — **overflow/Duplicate/hub star done**; units suffixes still open (also #11)  
 9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text — **AnimatedNumber + placeholder done**; others partly via other PRs
 

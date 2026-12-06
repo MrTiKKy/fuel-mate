@@ -18,7 +18,7 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
    2. Clarify Stats highlights vs `/insights` — “No station” / history show-more **done** (#16)  
    3. Finish open polish PRs without expanding scope  
    4. Calculators prefill / validation / Duplicate naming / Lucide hub tip (if still open)  
-   5. Insights unlock progress + CTAs + deep links (if still open)  
+   5. Insights unlock deep links by category (progress + fuel/service CTAs + error retry done in #17)  
    6. Keyboard/`Link` list cards; Service filtered-empty; Settings notification honesty  
    7. Shell a11y (zoom, decorative icons)
 3. **Feature-fit sequencing** — continue small PRs from [`docs/features.md`](./features.md) / [`docs/product.md`](./product.md) (CI + separate Reviewer). Prefer honesty over new surface area.
@@ -28,8 +28,11 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 
 ## Done
 
-- **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages (this PR; Statistics started in #16).
+- **Insights locked UX** — progress meters + `/fuel`/`/service` CTAs + load error retry ([#17](https://github.com/MrTiKKy/fuel-mate/pull/17)).
+- **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages ([#25](https://github.com/MrTiKKy/fuel-mate/pull/25); Statistics started in #16).
+
 - **Features purpose audit** — [`docs/features.md`](./features.md) ([#24](https://github.com/MrTiKKy/fuel-mate/pull/24), SHA `5e3099c`).
+
 - **Product definition** — [`docs/product.md`](./product.md) ([#23](https://github.com/MrTiKKy/fuel-mate/pull/23), SHA `370fa5b`).
 - **Statistics honesty** — load error + Retry; map `fuelStation`; history show-more ([#16](https://github.com/MrTiKKy/fuel-mate/pull/16)).
 - **Statistics filters / cost pie clarity** — [#19](https://github.com/MrTiKKy/fuel-mate/pull/19).

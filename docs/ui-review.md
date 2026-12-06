@@ -37,10 +37,10 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | **high** | Car detail **Statistics** show zeros with literal `hint="Placeholder"` — not computed from fuel log | `car-detail-view.tsx` + `EMPTY_CAR_STATS` | Compute `CarStats` from IndexedDB fuel entries for that `carId` (reuse `computeFuelStats`); empty → “—” / “No fuel data yet”, drop Placeholder hints |
 | **high** | **Currency ignored** on Statistics + all Calculators (`formatCurrency` / `formatCalcCurrency` default RON) while Fuel uses `useCurrency()` | `features/statistics/**`, `features/calculators/utils.ts:139-149` | Thread settings currency on every money format in these areas |
 | **med** | Display units often **hardcoded** `L`, `L/100km`, `km`, locale `"en-US"` despite Settings volume/distance/consumption | dashboard, fuel page, statistics charts/details, cars utils, calculators suffixes | Central formatters that read settings (or document “storage is metric, display converts”); stop hardcoding `"en-US"` |
-| **med** | About links: `GITHUB_URL = "https://github.com/"`, `WEBSITE_URL = "https://example.com"`; Privacy “coming soon” | `settings/constants.ts`, About section | Point GitHub at real repo `MrTiKKy/fuel-mate` (or hide link); hide/disable Website/Privacy until real URLs exist — no fake destinations |
+| **med** | About links: `GITHUB_URL = "https://github.com/"`, `WEBSITE_URL = "https://example.com"`; Privacy “coming soon” | `settings/constants.ts`, About section | Point GitHub at real repo `MrTiKKy/fuel-mate` (or hide link); hide/disable Website/Privacy until real URLs exist — no fake destinations — **done** (#9) |
 | **med** | Statistics **PDF export** is a toast placeholder (“coming soon”) | `export.ts:79-87` `exportStatisticsPdfPlaceholder`, `stats-export-bar.tsx:59-70` | Hide PDF button or mark disabled with honest copy; keep CSV/JSON |
 | **med** | Accent colors other than teal are disabled “Coming soon” but still in UI | settings Appearance | Keep teal-only until themed CSS vars exist; or remove disabled options |
-| **med** | `APP_VERSION` / `APP_NAME` duplicated (`settings/constants` vs `lib/constants/navigation`) | both | Single source of truth (prefer package.json / one module) |
+| **med** | `APP_VERSION` / `APP_NAME` duplicated (`settings/constants` vs `lib/constants/navigation`) | both | Single source of truth (prefer package.json / one module) — **done** (`lib/constants/app.ts` + package.json version) |
 | **low** | Bottom nav “More” uses **Settings** icon — collisions with Settings in More menu | `navigation.ts` | Distinct icon (e.g. `Menu` / `LayoutGrid`) |
 | **low** | Mixed RO/EN copy (AuthGate Romanian, rest English) | AuthGate vs app | Pick one product language per surface or i18n later |
 | **low** | Form `placeholder` text is fine; not fake data | forms | No change |
@@ -174,7 +174,7 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 | Sev | Issue | Fix |
 | --- | --- | --- |
-| **med** | Fake GitHub / Website / Privacy placeholders | Real URL or remove (see cross-cutting) |
+| **med** | Fake GitHub / Website / Privacy placeholders | Real URL or remove (see cross-cutting) — **done** (#9) |
 | med | Accent “coming soon” clutter | Teal-only until ready |
 | low | Guest CTA / cloud account rows — good | — |
 | low | Backup section: confirm `id="backup"` for More deep-link | Add if missing |
@@ -186,21 +186,22 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 | Item | Status | Action |
 | --- | --- | --- |
-| Car detail fuel/distance/cost stats | **Fake** | Compute from IDB |
-| Settings GitHub / Website | **Fake URLs** | Real or hide |
-| Privacy About row | Placeholder | Hide or real policy page (in-repo static OK) |
-| Statistics PDF | **Stub** | Hide/disable button (`exportStatisticsPdfPlaceholder`) |
+| Car detail fuel/distance/cost stats | **Fake** | Compute from IDB — **done** (#8) |
+| Settings GitHub / Website | **Fake URLs** | Real or hide — **done** (#9; Website removed) |
+| Privacy About row | Placeholder | Hide or real policy page (in-repo static OK) — **done** (#9; removed) |
+| Statistics PDF | **Stub** | Hide/disable button — **done** (#10) |
 | Statistics chart series | **Real** (IDB) | Keep; fix empty/legend only |
-| Statistics “No station” | **Fake/misleading** | Drop or map `fuelStation` |
-| Statistics / calculators currency | **Hardcoded RON** | `useCurrency()` everywhere Fuel already does |
-| Stats inline insights locale | Mixed `en-US`/`ro-RO` | Unify |
-| Insights rule list | **Real** (engine) | Keep; add progress/CTAs |
-| Insights unlock thresholds | Magic `3` / `10` | Named constants + UI progress |
-| Accent non-teal | Stub | Hide options |
-| Units display | Hardcoded metric labels | Wire to settings formatters |
-| Calculator trip `passengers: "2"` | Magic default | Don’t count as user input until changed |
-| Calculator results currency | **Hardcoded RON** | Pass settings currency into `formatCalcCurrency` |
-| Calculator catalog / hub hint | Config constants | Keep; replace ⭐ emoji |
+| Statistics “No station” | **Fake/misleading** | Drop or map `fuelStation` — **done** (#16 open) |
+| Statistics / calculators currency | **Hardcoded RON** | `useCurrency()` — **done** (#11) |
+| Stats inline insights locale | Mixed `en-US`/`ro-RO` | Unify — partly via #11 |
+| Insights rule list | **Real** (engine) | Keep; add progress/CTAs — **done** (#17 open) |
+| Insights unlock thresholds | Magic `3` / `10` | Named constants + UI progress — **done** (#17 open) |
+| Accent non-teal | Stub | Hide options — **done** (#9; teal-only) |
+| Units display | Hardcoded metric labels | Wire to settings formatters — **done** (#11) |
+| Calculator trip `passengers: "2"` | Magic default | Don’t count as user input — **done** (#20 open) |
+| Calculator results currency | **Hardcoded RON** | Pass settings currency — **done** (#11) |
+| Calculator catalog / hub hint | Config constants | Keep; replace ⭐ emoji — **done** (#18 open) |
+| APP_VERSION / APP_NAME duplication | Duplicated | Single module — **done** (this PR) |
 | Nav labels | Config constants | Keep as named constants |
 
 ---
@@ -209,8 +210,9 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 Global (other areas):
 
-1. **Cars detail — real stats from fuel log** (high; fake data) → branch area: `cars` detail  
-2. **Settings About links + accent honesty** (med; fake URLs / coming-soon clutter)
+1. **Cars detail — real stats from fuel log** (high; fake data) → branch area: `cars` detail — **done** (#8)  
+2. **Settings About links + accent honesty** (med; fake URLs / coming-soon clutter) — **done** (#9)  
+2b. **APP_VERSION / APP_NAME single source** — **done** (this PR; `lib/constants/app.ts`)
 
 **Statistics / Insights / Calculators only** (this deep-dive):
 

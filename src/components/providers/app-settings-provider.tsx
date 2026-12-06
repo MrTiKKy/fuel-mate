@@ -15,6 +15,7 @@ import {
   formatCurrency,
   formatDistance,
   formatNumber,
+  formatPricePerVolume,
   formatVolume,
 } from "@/lib/formatters";
 import type {
@@ -135,7 +136,7 @@ export function useFormatters(): SettingsFormatters {
       consumption: (valueLPer100km: number) =>
         formatConsumption(valueLPer100km, consumptionUnit),
       pricePerVolume: (value: number) =>
-        `${formatCurrency(value, currency)}/${volumeUnit === "gal" ? "gal" : "L"}`,
+        formatPricePerVolume(value, currency, volumeUnit),
       costPerDistance: (costPerKm: number) =>
         formatCurrency(costPerKmToDisplay(costPerKm, distanceUnit), currency),
     }),

@@ -4,8 +4,14 @@ import {
   costPerKmToDisplay,
   kmToDisplay,
   litersToDisplay,
+  pricePerLiterToDisplay,
 } from "@/lib/formatters/units";
-import { formatConsumption, formatCurrency, formatDistance } from "@/lib/formatters";
+import {
+  formatConsumption,
+  formatCurrency,
+  formatDistance,
+  formatPricePerVolume,
+} from "@/lib/formatters";
 
 describe("unit display conversions", () => {
   it("converts km to miles", () => {
@@ -27,6 +33,11 @@ describe("unit display conversions", () => {
     expect(costPerKmToDisplay(1, "km")).toBe(1);
     expect(costPerKmToDisplay(1, "mi")).toBeCloseTo(1.609, 2);
   });
+
+  it("converts price-per-liter to price-per-gallon", () => {
+    expect(pricePerLiterToDisplay(1, "L")).toBe(1);
+    expect(pricePerLiterToDisplay(1, "gal")).toBeCloseTo(3.785411784, 5);
+  });
 });
 
 describe("settings-aware formatters", () => {
@@ -40,5 +51,13 @@ describe("settings-aware formatters", () => {
     expect(formatDistance(100, "mi", "en-US")).toContain("mi");
     expect(formatConsumption(6.5, "l_100km", "en-US")).toContain("L/100km");
     expect(formatConsumption(0, "l_100km")).toBe("—");
+  });
+
+  it("formats price per volume with gallon conversion", () => {
+    expect(formatPricePerVolume(2, "USD", "L", "en-US")).toMatch(/\/L/);
+    const perGal = formatPricePerVolume(2, "USD", "gal", "en-US");
+    expect(perGal).toMatch(/\/gal/);
+    expect(perGal).not.toMatch(/\$2\.00/);
+    expect(pricePerLiterToDisplay(2, "gal")).toBeCloseTo(7.57, 2);
   });
 });

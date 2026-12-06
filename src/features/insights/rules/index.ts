@@ -3,7 +3,7 @@ import {
   consumptionUnitLabel,
   formatCurrency,
   formatNumber,
-  volumeUnitLabel,
+  formatPricePerVolume,
 } from "@/lib/formatters";
 import { computeFuelStats } from "@/features/fuel/utils";
 import { registerInsightRule } from "@/features/insights/engine/registry";
@@ -87,12 +87,11 @@ registerInsightRule({
     if (Math.abs(delta) < 3) return null;
 
     const lower = delta < 0;
-    const volumeLabel = volumeUnitLabel(ctx.volumeUnit);
     return makeInsight(
       "fuel-price-trend",
       "fuel",
       `Your average fuel price is ${lower ? "lower" : "higher"} than last month.`,
-      `${formatCurrency(current, ctx.currency)}/${volumeLabel} vs ${formatCurrency(previous, ctx.currency)}/${volumeLabel}.`,
+      `${formatPricePerVolume(current, ctx.currency, ctx.volumeUnit)} vs ${formatPricePerVolume(previous, ctx.currency, ctx.volumeUnit)}.`,
       lower ? "positive" : "info",
       ctx.now,
     );

@@ -11,9 +11,20 @@ export function kmToDisplay(km: number, unit: DistanceUnit): number {
   return unit === "mi" ? km * 0.621371192 : km;
 }
 
+const LITERS_PER_US_GALLON = 3.785411784;
+
 export function litersToDisplay(liters: number, unit: VolumeUnit): number {
   if (!Number.isFinite(liters)) return 0;
-  return unit === "gal" ? liters / 3.785411784 : liters;
+  return unit === "gal" ? liters / LITERS_PER_US_GALLON : liters;
+}
+
+/** Convert stored price-per-liter into price per display volume unit. */
+export function pricePerLiterToDisplay(
+  pricePerLiter: number,
+  unit: VolumeUnit,
+): number {
+  if (!Number.isFinite(pricePerLiter)) return 0;
+  return unit === "gal" ? pricePerLiter * LITERS_PER_US_GALLON : pricePerLiter;
 }
 
 /** Convert L/100km → display consumption unit. */

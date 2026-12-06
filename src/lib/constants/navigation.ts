@@ -92,8 +92,9 @@ export const MORE_MENU_ITEMS: NavItem[] = [
   },
 ];
 
-export const APP_NAME = "Garage+";
-export const APP_SHORT_NAME = "Garage+";
-export const APP_DESCRIPTION =
-  "Your offline-first digital garage for vehicles, fuel, documents, service, and insights.";
-export const APP_VERSION = "1.2.0";
+export {
+  APP_DESCRIPTION,
+  APP_NAME,
+  APP_SHORT_NAME,
+  APP_VERSION,
+} from "@/lib/constants/app";

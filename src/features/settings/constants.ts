@@ -1,10 +1,12 @@
-export const APP_VERSION = "1.2.0";
-export const BUILD_VERSION = "2026.08.02";
+export {
+  APP_DEVELOPER,
+  APP_NAME,
+  APP_VERSION,
+  BUILD_VERSION,
+  GITHUB_URL,
+} from "@/lib/constants/app";
+
 export const BACKUP_SCHEMA_VERSION = 5;
-export const APP_NAME = "Garage+";
-export const APP_DEVELOPER = "Garage+ Team";
-/** Public source repository — keep in sync with the GitHub remote. */
-export const GITHUB_URL = "https://github.com/MrTiKKy/fuel-mate";
 
 export const NOTIFICATION_OPTIONS = [
   {

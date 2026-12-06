@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Droplets, Gauge, Route } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SwipeableRow } from "@/components/shared/swipeable-row";
@@ -26,13 +26,12 @@ type FuelCardProps = {
 };
 
 export function FuelCard({ entry, onAction }: FuelCardProps) {
-  const router = useRouter();
   const currency = useCurrency();
   const [menuOpen, setMenuOpen] = useState(false);
+  const title = formatFuelDate(entry.date);
 
   const longPress = useLongPress({
     onLongPress: () => setMenuOpen(true),
-    onClick: () => router.push(`/fuel/${entry.id}`),
   });
 
   return (
@@ -40,68 +39,73 @@ export function FuelCard({ entry, onAction }: FuelCardProps) {
       onAction={(action) => onAction(entry, action)}
       className="animate-[slide-up_0.35s_cubic-bezier(0.16,1,0.3,1)]"
     >
-      <article
-        className="rounded-3xl border border-border/60 bg-surface-elevated p-4 active:scale-[0.99]"
-        {...longPress}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-semibold tracking-tight">
-                {formatFuelDate(entry.date)}
-              </h3>
-              {entry.isFullTank ? (
-                <Badge variant="secondary" className="rounded-lg text-[10px]">
-                  Full tank
-                </Badge>
-              ) : null}
+      <div className="relative">
+        <Link
+          href={`/fuel/${entry.id}`}
+          className="block rounded-3xl border border-border/60 bg-surface-elevated p-4 outline-none transition-colors active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          aria-label={`Open fuel entry ${title}`}
+          {...longPress}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
+                {entry.isFullTank ? (
+                  <Badge variant="secondary" className="rounded-lg text-[10px]">
+                    Full tank
+                  </Badge>
+                ) : null}
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {getFuelTypeLabel(entry.fuelType)} ·{" "}
+                {formatCurrency(entry.pricePerLiter, currency)}/L
+              </p>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {getFuelTypeLabel(entry.fuelType)} ·{" "}
-              {formatCurrency(entry.pricePerLiter, currency)}/L
-            </p>
+            {/* Spacer for absolute actions control */}
+            <div className="size-10 shrink-0" aria-hidden />
           </div>
-          <div className="pointer-events-auto shrink-0">
-            <FuelActionsMenu
-              entry={entry}
-              open={menuOpen}
-              onOpenChange={setMenuOpen}
-              onAction={(action) => onAction(entry, action)}
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            <Metric
+              label="Distance"
+              value={formatDistance(entry.distanceSinceLastRefuel || 0)}
+            />
+            <Metric label="Fuel" value={formatLiters(entry.liters)} />
+            <Metric
+              label="Total"
+              value={formatCurrency(entry.totalCost, currency)}
             />
           </div>
-        </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <Metric
-            label="Distance"
-            value={formatDistance(entry.distanceSinceLastRefuel || 0)}
-          />
-          <Metric label="Fuel" value={formatLiters(entry.liters)} />
-          <Metric
-            label="Total"
-            value={formatCurrency(entry.totalCost, currency)}
-          />
-        </div>
+          <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <Route className="size-3.5" aria-hidden />
+              {entry.costPerKm != null
+                ? `${formatCurrency(entry.costPerKm, currency)}/km`
+                : "—"}
+            </span>
+            <span className="flex items-center gap-1 font-medium text-foreground">
+              <Gauge className="size-3.5 text-primary" aria-hidden />
+              {formatConsumptionValue(entry.consumption)}
+            </span>
+            <span className="flex items-center gap-1">
+              <Droplets className="size-3.5" aria-hidden />
+              {entry.costPer100Km != null
+                ? `${formatCurrency(entry.costPer100Km, currency)}/100`
+                : "—"}
+            </span>
+          </div>
+        </Link>
 
-        <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Route className="size-3.5" />
-            {entry.costPerKm != null
-              ? `${formatCurrency(entry.costPerKm, currency)}/km`
-              : "—"}
-          </span>
-          <span className="flex items-center gap-1 font-medium text-foreground">
-            <Gauge className="size-3.5 text-primary" />
-            {formatConsumptionValue(entry.consumption)}
-          </span>
-          <span className="flex items-center gap-1">
-            <Droplets className="size-3.5" />
-            {entry.costPer100Km != null
-              ? `${formatCurrency(entry.costPer100Km, currency)}/100`
-              : "—"}
-          </span>
+        <div className="pointer-events-auto absolute top-4 right-4 z-10">
+          <FuelActionsMenu
+            entry={entry}
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            onAction={(action) => onAction(entry, action)}
+          />
         </div>
-      </article>
+      </div>
     </SwipeableRow>
   );
 }

@@ -78,7 +78,7 @@ There is **no** incremental row API yet; cloud deletes for ongoing sync are hand
 
 - Intended host: **Vercel** (Next.js defaults; no `vercel.json` in repo).
 - Required project env (see backlog): `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, and documented `USE_CLOUD_DB`.
-- PWA: `withPWAInit` in `next.config.ts` — off in `next dev`, on for `next build` / production (Node 20; avoid Node 24). Fallback document `/offline`.
+- PWA: `withPWAInit` in `next.config.ts` — off in `next dev`, on for `next build` / production (Node 20; avoid Node 24). Fallback document `/offline`. Same-origin `GET /api/*` is **NetworkOnly** (not default NetworkFirst) so session/snapshot/migrate/health are never stale-cached.
 
 ## Risks and tech debt (observed)
 

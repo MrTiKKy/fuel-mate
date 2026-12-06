@@ -16,9 +16,11 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 
 ## Product / platform gaps (agents can design & code)
 
-- [x] **Cloud delete sync** — ongoing push sends `pruneMissing: true` (ADR 0002). One-time Unește remains union. Follow-up: QA with live Neon (Needs Andi secrets) + push-failure UX.
+- [x] **Cloud delete sync** — ongoing push sends `pruneMissing: true` (ADR 0002). One-time Unește remains union. Follow-up: QA with live Neon (Needs Andi secrets).
+- [x] **Cloud push failure UX + debounce** — ADR 0003 (toast + Retry, offline skip, ~800ms debounce). Durable outbox still open.
 - [ ] **Wire or remove `USE_CLOUD_DB` in code** — documented flag with no runtime effect; AuthGate always enforces account + cloud path. (Vercel env change still Needs Andi if kept.)
-- [ ] **Incremental sync API** — today every write may POST a full IndexedDB dump; no per-entity CRUD routes, no conflict timestamps beyond upsert.
+- [ ] **Incremental sync API** — full-dump transport remains (now debounced); no per-entity CRUD routes yet.
+- [ ] **Durable offline outbox** — survive reload while offline; beyond in-memory debounce queue.
 - [ ] **Document attachments in cloud** — `document_files` / hydrate path is MVP; blob size and round-trip need a deliberate design (prefer free/in-repo options; paid blob providers → Needs Andi).
 - [ ] **Re-enable PWA carefully** — `@ducanh2912/next-pwa` disabled in `next.config.ts` (Node 24 hang history); revisit on Node 20 only.
 - [ ] **Prisma as source of truth or retire it** — `prisma/schema.prisma` is reference-only; drift vs Neon SQL editor is likely. Prefer additive SQL only; never destructive live migrate.

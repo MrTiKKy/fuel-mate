@@ -61,7 +61,7 @@ The interactive app is **IndexedDB-first**. After login and successful migration
    - Both non-empty → conflict UI (`merge` / `cloud` / `local`).
 3. Migrate implementation: `src/lib/migrate/run-migration.ts` — per-row upserts keyed by id + `user_id` strategies.
 4. After success: `garage-plus:data-mode = cloud`, then hydrate IndexedDB from snapshot.
-5. Ongoing writes: repositories call `maybePushLocalToCloud()` which POSTs the **entire** local dump with strategy `merge` and **`pruneMissing: true`** (`src/lib/cloud/push-local.ts`). Serial queue; failures are logged only. Prune deletes this user’s Neon rows whose ids are absent from the dump (see ADR 0002). One-time AuthGate migrate calls leave `pruneMissing` false so Unește stays a union.
+5. Ongoing writes: repositories call `maybePushLocalToCloud()` which schedules a **debounced** POST of the entire local dump with strategy `merge` and **`pruneMissing: true`** (`src/lib/cloud/push-local.ts`, ADR 0002 + 0003). Serial queue after debounce; failures show a Sonner toast with **Retry** (not console-only). Prune deletes this user’s Neon rows whose ids are absent from the dump. One-time AuthGate migrate calls leave `pruneMissing` false so Unește stays a union.
 
 There is **no** incremental row API yet; cloud deletes for ongoing sync are handled via dump + prune, not per-entity DELETE routes.
 
@@ -84,7 +84,7 @@ There is **no** incremental row API yet; cloud deletes for ongoing sync are hand
 
 1. **~~Deletes do not remove Neon rows~~ (addressed in ADR 0002).** Ongoing sync sends `pruneMissing: true`. Residual risk: failed/queued push, or prune bugs on document_files scoping — still verify in QA.
 2. **`USE_CLOUD_DB` is documented in `.env.example` / README but unused in code.** AuthGate always requires auth + cloud path; there is no code flag to run purely local.
-3. **Full-dump sync** on every write is chatty, not transactional across tables, and can race with hydrate; only a simple promise queue serializes pushes.
+3. **Full-dump sync** remains the transport (debounced, still chatty vs incremental CRUD). Upsert+prune is not one DB transaction; can race with hydrate. Durable offline outbox not built yet.
 4. **Document file blobs:** schema supports Neon bytes / `storage_key`, but hydrate comments note MVP gaps; large attachments via migrate JSON/base64 are fragile.
 5. **Prisma vs hand-written SQL** drift risk; schema changes need dual care.
 6. **PWA disabled** while package and manifest icons remain — offline story is incomplete relative to marketing copy.

@@ -153,10 +153,10 @@ export function DashboardPageClient() {
                       icon={Gauge}
                     />
                     <SummaryCard
-                      label="Cost / 100 km"
+                      label={`Cost / 100 ${fmt.distanceUnit === "mi" ? "mi" : "km"}`}
                       value={
                         overallStats.costPer100Km > 0
-                          ? fmt.money(overallStats.costPer100Km)
+                          ? fmt.costPerDistance(overallStats.costPer100Km)
                           : "—"
                       }
                       hint="Average"

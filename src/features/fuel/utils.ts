@@ -30,14 +30,17 @@ export function formatFuelDate(date: string) {
   }
 }
 
+/** Prefer `useFormatters().volume` in UI (Settings-aware). */
 export function formatLiters(value: number) {
   return `${value.toFixed(2)} L`;
 }
 
+/** Prefer `useFormatters().pricePerVolume` in UI (Settings-aware). */
 export function formatPricePerLiter(value: number, currency = "RON") {
   return `${value.toFixed(3)} ${currency}/L`;
 }
 
+/** Prefer `useFormatters().consumption` in UI (Settings-aware). */
 export function formatConsumptionValue(value?: number) {
   if (value === undefined || value === null) return "—";
   return `${value.toFixed(2)} L/100km`;

@@ -15,6 +15,7 @@ import {
   distanceUnitLabel,
   kmToDisplay,
   litersToDisplay,
+  pricePerLiterToDisplay,
   volumeUnitLabel,
 } from "@/lib/formatters/units";
 
@@ -78,11 +79,24 @@ export function formatConsumption(
   return `${formatNumber(display, locale, digits)} ${consumptionUnitLabel(unit)}`;
 }
 
+/** Format stored price-per-liter using Settings volume unit (converts for gal). */
+export function formatPricePerVolume(
+  pricePerLiter: number,
+  currency: CurrencyCode | string = "RON",
+  unit: VolumeUnit = "L",
+  locale?: string,
+): string {
+  const display = pricePerLiterToDisplay(pricePerLiter, unit);
+  return `${formatCurrency(display, currency, locale)}/${volumeUnitLabel(unit)}`;
+}
+
 export {
   consumptionToDisplay,
   consumptionUnitLabel,
+  costPerKmToDisplay,
   distanceUnitLabel,
   kmToDisplay,
   litersToDisplay,
+  pricePerLiterToDisplay,
   volumeUnitLabel,
 } from "@/lib/formatters/units";

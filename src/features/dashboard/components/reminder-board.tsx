@@ -4,7 +4,9 @@ import Link from "next/link";
 import { AlertTriangle, Bell, Clock3, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import { SectionHeader } from "@/features/dashboard/components/section-header";
+import { formatDistance } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { ServiceReminder } from "@/types";
 
@@ -13,6 +15,7 @@ type ReminderBoardProps = {
 };
 
 export function ReminderBoard({ reminders }: ReminderBoardProps) {
+  const fmt = useFormatters();
   const overdue = reminders.filter((item) => item.status === "overdue");
   const dueSoon = reminders.filter((item) => item.status === "due_soon");
   const upcoming = reminders.filter((item) => item.status === "upcoming");
@@ -51,18 +54,21 @@ export function ReminderBoard({ reminders }: ReminderBoardProps) {
             icon={<AlertTriangle className="size-3.5" />}
             tone="overdue"
             items={overdue}
+            distanceUnit={fmt.distanceUnit}
           />
           <ReminderGroup
             title="Due soon"
             icon={<Bell className="size-3.5" />}
             tone="due_soon"
             items={dueSoon}
+            distanceUnit={fmt.distanceUnit}
           />
           <ReminderGroup
             title="Upcoming"
             icon={<Clock3 className="size-3.5" />}
             tone="upcoming"
             items={upcoming}
+            distanceUnit={fmt.distanceUnit}
           />
         </div>
       )}
@@ -75,11 +81,13 @@ function ReminderGroup({
   icon,
   tone,
   items,
+  distanceUnit,
 }: {
   title: string;
   icon: React.ReactNode;
   tone: "overdue" | "due_soon" | "upcoming";
   items: ServiceReminder[];
+  distanceUnit: ReturnType<typeof useFormatters>["distanceUnit"];
 }) {
   if (items.length === 0) return null;
 
@@ -112,10 +120,14 @@ function ReminderGroup({
             );
           }
           if (item.kmRemaining !== null) {
+            const distance = formatDistance(
+              Math.abs(Math.round(item.kmRemaining)),
+              distanceUnit,
+            );
             parts.push(
               item.kmRemaining < 0
-                ? `${Math.abs(Math.round(item.kmRemaining))} km overdue`
-                : `${Math.round(item.kmRemaining)} km left`,
+                ? `${distance} overdue`
+                : `${distance} left`,
             );
           }
 

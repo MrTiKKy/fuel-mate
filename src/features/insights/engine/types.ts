@@ -1,16 +1,20 @@
 import type {
   Car,
+  ConsumptionUnit,
   FuelEntry,
   Insight,
   InsightCategory,
   InsightsUnlockStatus,
   ServiceRecord,
   VehicleDocument,
+  VolumeUnit,
 } from "@/types";
 
 export type InsightContext = {
   now: Date;
   currency: string;
+  volumeUnit: VolumeUnit;
+  consumptionUnit: ConsumptionUnit;
   cars: Car[];
   fuelEntries: FuelEntry[];
   serviceRecords: ServiceRecord[];

@@ -17,7 +17,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Real usage.** Open app → see active vehicle + KPIs for the month / overall → tap Quick action (Add fuel, etc.) or scroll to reminders / recent activity → optionally pull-to-refresh.
 
-**Current state.** IndexedDB-backed via `useDashboard` / `buildDashboardSnapshot`. Empty states for no cars / no fuel / no activity are solid. Pull-to-refresh, skeletons, ReminderBoard + documents + insights sections use real data. Currency partially wired via shared formatters / `useCurrency` on some cards.
+**Current state.** IndexedDB-backed via `useDashboard` / `buildDashboardSnapshot`. Empty states for no cars / no fuel / no activity are solid. Pull-to-refresh, skeletons, ReminderBoard + documents + insights sections use real data. Currency/units via `useFormatters` on summary, vehicle/fuel cards, activity subtitles, and reminder distances.
 
 **Gaps / bugs / missing.**
 - ~~Hook exposes `error`, but the page never renders it~~ — **done:** shared `LoadErrorState` + Retry on Dashboard list load.
@@ -27,9 +27,9 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Confusing UX.** “Manage Cars” on the current-vehicle card goes to the list, not the car detail. Two nearly identical monthly/summary blocks after the user has fuel data.
 
-**Hardcoded / fake.** KPIs are **real** from IDB — not mock. Locale/`L/100km` labels still appear hardcoded in places despite Settings units.
+**Hardcoded / fake.** KPIs are **real** from IDB — not mock. ~~Locale/`L/100km` labels still appear hardcoded in places despite Settings units.~~ Display path uses Settings formatters (calculator input suffixes still metric — follow-up).
 
-**Ideal fit.** One primary summary (overall **or** this month, clearly labeled); always show load error + retry; active-car CTA → `/cars/[id]`; units/currency from Settings; insights teaser shows unlock progress + CTA to log data; excellent empty onboarding (add first car → first fill-up).
+**Ideal fit.** One primary summary (overall **or** this month, clearly labeled); always show load error + retry; active-car CTA → `/cars/[id]`; ~~units/currency from Settings~~ **done** on dashboard display; insights teaser shows unlock progress + CTA to log data; excellent empty onboarding (add first car → first fill-up).
 
 ---
 
@@ -71,14 +71,14 @@ Each section: purpose → user need → real usage → current state → gaps �
 **Gaps / bugs / missing.**
 - ~~List hooks return `error` but clients don’t surface it~~ — **done** on Cars list (`LoadErrorState`). Detail pages still a follow-up.
 - Card navigation is pointer/long-press heavy; keyboard/`Link` semantics weak.
-- Distance/currency on detail may still ignore Settings units in spots (`en-US` / bare `km`).
+- ~~Distance/currency on detail may still ignore Settings units in spots (`en-US` / bare `km`).~~ **done** — cards/detail use `useFormatters`.
 - Long-press actions are undiscoverable vs visible overflow menu.
 
 **Confusing UX.** Profile “avg consumption” vs log-computed avg — mitigated by hints (“From fuel log” / “From profile”) but easy to misread.
 
 **Hardcoded / fake.** **Fixed:** no more `hint="Placeholder"` fake KPIs. Form placeholders (e.g. Volkswagen) are OK.
 
-**Ideal fit.** Detail stats always honest (— when empty); Settings-aware units/currency; Link-based cards; clear Active badge; error+retry; soft education when profile avg differs from log.
+**Ideal fit.** Detail stats always honest (— when empty); ~~Settings-aware units/currency~~ **done**; Link-based cards; clear Active badge; error+retry; soft education when profile avg differs from log.
 
 ---
 
@@ -90,19 +90,19 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Real usage.** Pick vehicle → FAB add entry → list cards → open detail → edit/duplicate/delete. Stats strip summarizes the selected vehicle.
 
-**Current state.** Strong domain math (`calculateEntryMetrics`, `computeFuelStats`). Currency on cards/detail via `useCurrency`. Empty states for no car / no entries. Cloud push after writes when in cloud mode.
+**Current state.** Strong domain math (`calculateEntryMetrics`, `computeFuelStats`). Cards/detail/summary use `useFormatters` (currency + units). Empty states for no car / no entries. Cloud push after writes when in cloud mode.
 
 **Gaps / bugs / missing.**
 - ~~List `error` unused~~ — **done** on Fuel list (`LoadErrorState`). Detail page still a follow-up.
 - List cards not reliably keyboard-accessible (article + long-press pattern).
-- Page-level summary stats historically ignored currency/locale in places (verify remaining hardcodes).
+- ~~Page-level summary stats historically ignored currency/locale in places~~ — **done** via `useFormatters` (form input labels still metric storage).
 - Dense 6-stat grid on mobile; “This vehicle” labeling vague next to the select.
 
 **Confusing UX.** Partial-tank entries omit consumption (correct math) but users may think the app “lost” the number. Full-tank rule is easy to miss.
 
 **Hardcoded / fake.** Stats are **real**. Form number placeholders are UX examples, not fake series.
 
-**Ideal fit.** Sub-30s fill-up flow; clear full vs partial; Settings units; error+retry; keyboard-friendly list; optional station field used consistently in Stats history.
+**Ideal fit.** Sub-30s fill-up flow; clear full vs partial; ~~Settings units~~ **done** on list/detail/summary display; error+retry; keyboard-friendly list; optional station field used consistently in Stats history.
 
 ---
 
@@ -114,20 +114,20 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Real usage.** Open Stats → filter vehicle/period → read overview → expand charts/details → export CSV/JSON.
 
-**Current state.** Series built from real IDB fuel (`buildMonthlySeries`, etc.) — **no demo chart data**. Custom range validation + pie clarity improved (#19). PDF stub **removed** (CSV/JSON only). Shared formatters respect Settings more after #11. Load `error` + Retry via shared `LoadErrorState`.
+**Current state.** Series built from real IDB fuel (`buildMonthlySeries`, etc.) — **no demo chart data**. Custom range validation + pie clarity improved (#19). PDF stub **removed** (CSV/JSON only). Shared formatters respect Settings after #11; cost/distance labels follow Settings distance unit. Load `error` + Retry via shared `LoadErrorState`.
 
 **Gaps / bugs / missing.**
 - ~~Load error not rendered~~ — **done** (shared `LoadErrorState`; started in #16).
 - ~~Fuel cost history always “No station”~~ — **done** (#16 maps `fuelStation` / omits when absent).
 - Page “Insights” / highlights use a **weaker separate engine** from `/insights` — naming collision.
 - History truncates (e.g. 12) without “show more.”
-- Overview card count can leave awkward grid rows; some locale hardcodes may remain.
+- Overview card count can leave awkward grid rows.
 
 **Confusing UX.** “Insights” on Stats vs full Insights product — naming collision remains.
 
-**Hardcoded / fake.** Charts **real**. Station line honesty fixed in #16. Currency defaults largely fixed; re-audit any leftover RON/`en-US`.
+**Hardcoded / fake.** Charts **real**. Station line honesty fixed in #16. ~~Currency defaults largely fixed; re-audit any leftover RON/`en-US`.~~ Display formatters Settings-aware.
 
-**Ideal fit.** Error+retry; omit station when absent; rename Highlights or deep-link to Insights; Settings locale/units everywhere; expandable history; clear empty vs filtered-empty.
+**Ideal fit.** Error+retry; omit station when absent; rename Highlights or deep-link to Insights; ~~Settings locale/units everywhere~~ **done** on overview KPIs; expandable history; clear empty vs filtered-empty.
 
 ---
 
@@ -145,7 +145,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 - Locked state needs progress + CTAs to `/fuel` / `/service` (if #17 not merged yet).
 - Hook may still swallow errors without retry.
 - Cards often non-actionable (no deep links).
-- Consumption copy may hardcode `L/100km`.
+- ~~Consumption copy may hardcode `L/100km`.~~ **done** — rules use Settings volume/consumption units.
 - Magic unlock mins (`3` months / `10` expenses) must stay shared with UI copy.
 - Statistics page duplicates a lighter “insights” list.
 
@@ -153,7 +153,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Hardcoded / fake.** Insight **list is real** (not mock). Thresholds are product rules, not fake data — expose them honestly.
 
-**Ideal fit.** Transparent unlock progress; every insight has a next action; Settings units; one insight engine shared with Stats highlights or clearly separated naming; error+retry; empty-unlocked soft CTA to keep logging.
+**Ideal fit.** Transparent unlock progress; every insight has a next action; ~~Settings units~~ **done** in rule copy; one insight engine shared with Stats highlights or clearly separated naming; error+retry; empty-unlocked soft CTA to keep logging.
 
 ---
 
@@ -217,9 +217,9 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Real usage.** Enter yearly distance (or monthly) + rates → see annual + even monthly projection.
 
-**Gaps.** Clarify “even monthly” vs seasonal reality; units/currency consistency.
+**Gaps.** Clarify “even monthly” vs seasonal reality; input suffixes still metric (display currency wired).
 
-**Ideal fit.** Honest subtitle that monthly is annual÷12; prefill from stats when possible.
+**Ideal fit.** Honest subtitle that monthly is annual÷12; prefill from stats when possible; Settings input unit conversion (follow-up).
 
 ---
 
@@ -229,7 +229,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **User need.** Quick volume estimate (no price).
 
-**Ideal fit.** Prefill consumption from active car; Settings volume/distance units.
+**Ideal fit.** Prefill consumption from active car; Settings volume/distance units on inputs (follow-up — display path done elsewhere).
 
 ---
 

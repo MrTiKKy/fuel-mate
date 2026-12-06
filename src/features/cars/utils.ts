@@ -1,4 +1,9 @@
-import type { Car, CreateCarInput } from "@/types";
+import type {
+  Car,
+  ConsumptionUnit,
+  CreateCarInput,
+  VolumeUnit,
+} from "@/types";
 import {
   parseCarFormValues,
   type CarFormValues,
@@ -7,6 +12,10 @@ import {
   FUEL_TYPE_LABELS,
   TRANSMISSION_LABELS,
 } from "@/features/cars/constants";
+import {
+  formatConsumption as formatConsumptionMetric,
+  formatVolume,
+} from "@/lib/formatters";
 
 export function createId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -29,14 +38,22 @@ export function getTransmissionLabel(transmission?: Car["transmission"]) {
   return TRANSMISSION_LABELS[transmission] ?? transmission;
 }
 
-export function formatConsumption(value?: number) {
+/** Prefer `useFormatters().consumption` in UI; unit defaults to Settings metric. */
+export function formatConsumption(
+  value?: number,
+  unit: ConsumptionUnit = "l_100km",
+) {
   if (value === undefined || value === null) return "—";
-  return `${value.toFixed(1)} L/100km`;
+  return formatConsumptionMetric(value, unit);
 }
 
-export function formatTankCapacity(value?: number) {
+/** Prefer `useFormatters().volume` in UI. */
+export function formatTankCapacity(
+  value?: number,
+  unit: VolumeUnit = "L",
+) {
   if (value === undefined || value === null) return "—";
-  return `${value} L`;
+  return formatVolume(value, unit);
 }
 
 export function formatHorsepower(value?: number) {

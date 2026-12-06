@@ -1,10 +1,11 @@
+"use client";
+
 import Link from "next/link";
 import { Car as CarIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import {
-  formatConsumption,
-  formatTankCapacity,
   getCarDisplayName,
   getFuelTypeLabel,
 } from "@/features/cars/utils";
@@ -17,6 +18,8 @@ type VehicleCardProps = {
 };
 
 export function VehicleCard({ car, className }: VehicleCardProps) {
+  const fmt = useFormatters();
+
   return (
     <div
       className={cn(
@@ -51,11 +54,17 @@ export function VehicleCard({ car, className }: VehicleCardProps) {
         <Info label="Fuel type" value={getFuelTypeLabel(car.fuelType)} />
         <Info
           label="Avg. consumption"
-          value={formatConsumption(car.averageConsumption)}
+          value={
+            car.averageConsumption != null
+              ? fmt.consumption(car.averageConsumption)
+              : "—"
+          }
         />
         <Info
           label="Tank capacity"
-          value={formatTankCapacity(car.tankCapacity)}
+          value={
+            car.tankCapacity != null ? fmt.volume(car.tankCapacity) : "—"
+          }
         />
         <Info
           label="License plate"
@@ -76,11 +85,11 @@ export function VehicleCard({ car, className }: VehicleCardProps) {
 
 function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-muted/40 px-3 py-2.5">
+    <div className="rounded-xl border border-border/50 bg-background/40 px-3 py-2">
       <dt className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
         {label}
       </dt>
-      <dd className="mt-1 truncate font-medium">{value}</dd>
+      <dd className="mt-0.5 truncate text-sm font-medium">{value}</dd>
     </div>
   );
 }

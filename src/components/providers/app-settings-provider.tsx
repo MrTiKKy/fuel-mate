@@ -10,10 +10,12 @@ import {
 } from "react";
 import { DEFAULT_SETTINGS, getSettings } from "@/lib/db";
 import {
+  costPerKmToDisplay,
   formatConsumption,
   formatCurrency,
   formatDistance,
   formatNumber,
+  formatPricePerVolume,
   formatVolume,
 } from "@/lib/formatters";
 import type {
@@ -43,6 +45,8 @@ export type SettingsFormatters = {
   volume: (valueLiters: number) => string;
   consumption: (valueLPer100km: number) => string;
   pricePerVolume: (value: number) => string;
+  /** Format stored cost-per-km using the Settings distance unit. */
+  costPerDistance: (costPerKm: number) => string;
 };
 
 const AppSettingsContext = createContext<AppSettingsContextValue | null>(null);
@@ -132,7 +136,9 @@ export function useFormatters(): SettingsFormatters {
       consumption: (valueLPer100km: number) =>
         formatConsumption(valueLPer100km, consumptionUnit),
       pricePerVolume: (value: number) =>
-        `${formatCurrency(value, currency)}/${volumeUnit === "gal" ? "gal" : "L"}`,
+        formatPricePerVolume(value, currency, volumeUnit),
+      costPerDistance: (costPerKm: number) =>
+        formatCurrency(costPerKmToDisplay(costPerKm, distanceUnit), currency),
     }),
     [currency, distanceUnit, volumeUnit, consumptionUnit],
   );

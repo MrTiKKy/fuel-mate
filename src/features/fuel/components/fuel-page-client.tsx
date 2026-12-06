@@ -150,16 +150,18 @@ export function FuelPageClient() {
                     className="md:col-span-1"
                   />
                   <StatCard
-                    label="Cost / km"
+                    label={`Cost / ${fmt.distanceUnit === "mi" ? "mi" : "km"}`}
                     value={
-                      stats.costPerKm > 0 ? fmt.money(stats.costPerKm) : "—"
+                      stats.costPerKm > 0
+                        ? fmt.costPerDistance(stats.costPerKm)
+                        : "—"
                     }
                   />
                   <StatCard
-                    label="Cost / 100 km"
+                    label={`Cost / 100 ${fmt.distanceUnit === "mi" ? "mi" : "km"}`}
                     value={
                       stats.costPer100Km > 0
-                        ? fmt.money(stats.costPer100Km)
+                        ? fmt.costPerDistance(stats.costPer100Km)
                         : "—"
                     }
                   />

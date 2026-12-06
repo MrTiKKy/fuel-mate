@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import * as carsRepo from "@/features/cars/repository";
 import * as fuelRepo from "@/features/fuel/repository";
 import * as serviceRepo from "@/features/service/repository";
@@ -26,6 +27,7 @@ const emptySnapshot: DashboardSnapshot = {
 };
 
 export function useDashboard() {
+  const fmt = useFormatters();
   const [data, setData] = useState<DashboardSnapshot>(emptySnapshot);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -61,6 +63,8 @@ export function useDashboard() {
           serviceRecords,
           allFuelEntries: allFuel,
           documents,
+          distanceUnit: fmt.distanceUnit,
+          volumeUnit: fmt.volumeUnit,
         }),
       );
     } catch (err) {
@@ -71,7 +75,7 @@ export function useDashboard() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, []);
+  }, [fmt.distanceUnit, fmt.volumeUnit]);
 
   useEffect(() => {
     void load();

@@ -4,14 +4,17 @@ import { Calendar, Bell, NotebookPen, Receipt, Wrench } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Section } from "@/components/shared/section";
-import { useCurrency } from "@/components/providers/app-settings-provider";
+import {
+  useCurrency,
+  useFormatters,
+} from "@/components/providers/app-settings-provider";
 import {
   calculateServiceStatus,
   formatServiceDate,
   getServiceTypeLabel,
   normalizeServiceRecord,
 } from "@/features/service/utils";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatDistance } from "@/lib/formatters";
 import { getCarDisplayName } from "@/features/cars/utils";
 import { cn } from "@/lib/utils";
 import type { Car, ServiceRecord } from "@/types";
@@ -30,6 +33,7 @@ export function ServiceDetailView({
   history = [],
 }: ServiceDetailViewProps) {
   const currency = useCurrency();
+  const fmt = useFormatters();
   const normalized = normalizeServiceRecord(record);
   const status = calculateServiceStatus(normalized, { kmDrivenSince });
 
@@ -108,8 +112,11 @@ export function ServiceDetailView({
                 <Separator />
                 <DetailRow
                   icon={Bell}
-                  label="Km since service"
-                  value={`${Math.round(kmDrivenSince ?? 0)} km`}
+                  label="Distance since service"
+                  value={formatDistance(
+                    Math.round(kmDrivenSince ?? 0),
+                    fmt.distanceUnit,
+                  )}
                 />
               </>
             ) : null}

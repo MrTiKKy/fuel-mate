@@ -5,19 +5,14 @@ import { useRouter } from "next/navigation";
 import { Droplets, Gauge, Route } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SwipeableRow } from "@/components/shared/swipeable-row";
-import { useCurrency } from "@/components/providers/app-settings-provider";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import {
   FuelActionsMenu,
   type FuelAction,
 } from "@/features/fuel/components/fuel-actions-menu";
 import { useLongPress } from "@/features/cars/hooks/use-long-press";
-import {
-  formatConsumptionValue,
-  formatFuelDate,
-  formatLiters,
-  getFuelTypeLabel,
-} from "@/features/fuel/utils";
-import { formatCurrency, formatDistance } from "@/lib/formatters";
+import { formatFuelDate, getFuelTypeLabel } from "@/features/fuel/utils";
+import { distanceUnitLabel } from "@/lib/formatters";
 import type { FuelEntry } from "@/types";
 
 type FuelCardProps = {
@@ -27,7 +22,8 @@ type FuelCardProps = {
 
 export function FuelCard({ entry, onAction }: FuelCardProps) {
   const router = useRouter();
-  const currency = useCurrency();
+  const fmt = useFormatters();
+  const distanceLabel = distanceUnitLabel(fmt.distanceUnit);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const longPress = useLongPress({
@@ -58,7 +54,7 @@ export function FuelCard({ entry, onAction }: FuelCardProps) {
             </div>
             <p className="mt-1 text-xs text-muted-foreground">
               {getFuelTypeLabel(entry.fuelType)} ·{" "}
-              {formatCurrency(entry.pricePerLiter, currency)}/L
+              {fmt.pricePerVolume(entry.pricePerLiter)}
             </p>
           </div>
           <div className="pointer-events-auto shrink-0">
@@ -74,30 +70,29 @@ export function FuelCard({ entry, onAction }: FuelCardProps) {
         <div className="mt-4 grid grid-cols-3 gap-2">
           <Metric
             label="Distance"
-            value={formatDistance(entry.distanceSinceLastRefuel || 0)}
+            value={fmt.distance(entry.distanceSinceLastRefuel || 0)}
           />
-          <Metric label="Fuel" value={formatLiters(entry.liters)} />
-          <Metric
-            label="Total"
-            value={formatCurrency(entry.totalCost, currency)}
-          />
+          <Metric label="Fuel" value={fmt.volume(entry.liters)} />
+          <Metric label="Total" value={fmt.money(entry.totalCost)} />
         </div>
 
         <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
             <Route className="size-3.5" />
             {entry.costPerKm != null
-              ? `${formatCurrency(entry.costPerKm, currency)}/km`
+              ? `${fmt.costPerDistance(entry.costPerKm)}/${distanceLabel}`
               : "—"}
           </span>
           <span className="flex items-center gap-1 font-medium text-foreground">
             <Gauge className="size-3.5 text-primary" />
-            {formatConsumptionValue(entry.consumption)}
+            {entry.consumption != null && entry.consumption > 0
+              ? fmt.consumption(entry.consumption)
+              : "—"}
           </span>
           <span className="flex items-center gap-1">
             <Droplets className="size-3.5" />
             {entry.costPer100Km != null
-              ? `${formatCurrency(entry.costPer100Km, currency)}/100`
+              ? `${fmt.costPerDistance(entry.costPer100Km)}/100`
               : "—"}
           </span>
         </div>

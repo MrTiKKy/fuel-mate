@@ -1,5 +1,6 @@
 import type {
   Car,
+  DistanceUnit,
   DocumentReminder,
   DocumentType,
   FuelEntry,
@@ -7,6 +8,7 @@ import type {
   ServiceRecord,
   ServiceReminder,
   VehicleDocument,
+  VolumeUnit,
 } from "@/types";
 import { computeFuelStats, EMPTY_FUEL_STATS } from "@/features/fuel/utils";
 import { getCarDisplayName } from "@/features/cars/utils";
@@ -16,6 +18,7 @@ import {
 } from "@/features/documents/repository";
 import { selectDashboardReminders } from "@/features/service/selectors";
 import { getServiceTypeLabel } from "@/features/service/utils";
+import { formatDistance, formatVolume } from "@/lib/formatters";
 
 export type DashboardActivityType = "fuel" | "car" | "service" | "document";
 
@@ -105,12 +108,15 @@ export function selectRecentActivity(
   serviceRecords: ServiceRecord[] = [],
   documents: VehicleDocument[] = [],
   limit = 8,
+  units: { distanceUnit?: DistanceUnit; volumeUnit?: VolumeUnit } = {},
 ): DashboardActivityItem[] {
+  const distanceUnit = units.distanceUnit ?? "km";
+  const volumeUnit = units.volumeUnit ?? "L";
   const fuelActivities: DashboardActivityItem[] = fuelEntries.map((entry) => ({
     id: `fuel-${entry.id}`,
     type: "fuel",
     title: "Fuel entry",
-    subtitle: `${entry.distanceSinceLastRefuel || 0} km · ${entry.liters.toFixed(1)} L`,
+    subtitle: `${formatDistance(entry.distanceSinceLastRefuel || 0, distanceUnit)} · ${formatVolume(entry.liters, volumeUnit)}`,
     date: entry.createdAt || entry.date,
     href: `/fuel/${entry.id}`,
   }));
@@ -164,6 +170,8 @@ export function buildDashboardSnapshot(input: {
   allFuelEntries?: FuelEntry[];
   documents?: VehicleDocument[];
   now?: Date;
+  distanceUnit?: DistanceUnit;
+  volumeUnit?: VolumeUnit;
 }): DashboardSnapshot {
   const now = input.now ?? new Date();
   const fuelEntries = input.fuelEntries;
@@ -190,6 +198,11 @@ export function buildDashboardSnapshot(input: {
       fuelEntries,
       serviceRecords,
       documents,
+      8,
+      {
+        distanceUnit: input.distanceUnit,
+        volumeUnit: input.volumeUnit,
+      },
     ),
     upcomingReminders: selectDashboardReminders(serviceRecords, allFuel),
     documentReminders: getDocumentReminders(scopedDocs, now),

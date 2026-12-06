@@ -4,7 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { SwipeableRow } from "@/components/shared/swipeable-row";
-import { useCurrency } from "@/components/providers/app-settings-provider";
+import {
+  useCurrency,
+  useFormatters,
+} from "@/components/providers/app-settings-provider";
 import {
   ServiceActionsMenu,
   type ServiceAction,
@@ -16,7 +19,7 @@ import {
   getServiceTypeLabel,
   normalizeServiceRecord,
 } from "@/features/service/utils";
-import { formatCurrency } from "@/lib/formatters";
+import { formatCurrency, formatDistance } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { ServiceRecord, ServiceStatus } from "@/types";
 
@@ -47,6 +50,7 @@ export function ServiceCard({
 }: ServiceCardProps) {
   const router = useRouter();
   const currency = useCurrency();
+  const fmt = useFormatters();
   const [menuOpen, setMenuOpen] = useState(false);
   const normalized = normalizeServiceRecord(record);
   const status = calculateServiceStatus(normalized, { kmDrivenSince });
@@ -59,7 +63,7 @@ export function ServiceCard({
   const reminderLabel = !normalized.reminderEnabled
     ? "No reminder"
     : normalized.repeatUnit === "kilometers" && normalized.repeatInterval
-      ? `Every ${normalized.repeatInterval} km`
+      ? `Every ${formatDistance(normalized.repeatInterval, fmt.distanceUnit)}`
       : normalized.nextDate
         ? `Due ${formatServiceDate(normalized.nextDate)}`
         : normalized.repeatInterval && normalized.repeatUnit

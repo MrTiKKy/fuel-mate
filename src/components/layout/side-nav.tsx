@@ -64,6 +64,7 @@ export function SideNav() {
                   <Icon
                     className="size-4"
                     strokeWidth={isActive ? 2.25 : 1.75}
+                    aria-hidden
                   />
                   {item.title}
                 </Link>

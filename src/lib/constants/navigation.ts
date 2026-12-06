@@ -5,6 +5,7 @@ import {
   FileText,
   Fuel,
   Home,
+  LayoutGrid,
   Lightbulb,
   Settings,
   Star,
@@ -47,7 +48,7 @@ export const BOTTOM_NAV_ITEMS: NavItem[] = [
   {
     title: "More",
     href: "/more",
-    icon: Settings,
+    icon: LayoutGrid,
     description: "Tools and settings",
   },
 ];

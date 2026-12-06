@@ -3,8 +3,8 @@ export const BUILD_VERSION = "2026.08.02";
 export const BACKUP_SCHEMA_VERSION = 5;
 export const APP_NAME = "Garage+";
 export const APP_DEVELOPER = "Garage+ Team";
-export const GITHUB_URL = "https://github.com/";
-export const WEBSITE_URL = "https://example.com";
+/** Public source repository — keep in sync with the GitHub remote. */
+export const GITHUB_URL = "https://github.com/MrTiKKy/fuel-mate";
 
 export const NOTIFICATION_OPTIONS = [
   {
@@ -63,9 +63,7 @@ export const THEME_OPTIONS = [
   { value: "light", label: "Light" },
 ] as const;
 
+/** Accents that actually drive CSS today. Schema still allows more values. */
 export const ACCENT_OPTIONS = [
   { value: "teal", label: "Teal", hint: "Default" },
-  { value: "blue", label: "Blue", hint: "Coming soon" },
-  { value: "green", label: "Green", hint: "Coming soon" },
-  { value: "orange", label: "Orange", hint: "Coming soon" },
 ] as const;

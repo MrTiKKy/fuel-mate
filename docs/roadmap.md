@@ -17,7 +17,6 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
    1. ~~Surface load `error` + retry (Dashboard, Statistics, Fuel, Service, Documents, Cars)~~ — **done** (#25; Statistics first in #16; shared `LoadErrorState` for list pages)  
    2. ~~Clarify Stats highlights vs `/insights`~~ — “No station” / history show-more **done** (#16); Highlights naming + deep-link **this PR**  
    3. Finish open polish PRs (#15–22) without expanding scope  
-
    4. Calculators prefill / validation / Duplicate naming / Lucide hub tip (if still open)  
    5. Insights unlock progress + CTAs + deep links (if still open)  
    6. Keyboard/`Link` list cards; Service filtered-empty; Settings notification honesty  
@@ -29,7 +28,7 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 
 ## Done
 
-- **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages (this PR; Statistics started in #16).
+- **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages ([#25](https://github.com/MrTiKKy/fuel-mate/pull/25); Statistics started in #16).
 - **Features purpose audit** — [`docs/features.md`](./features.md) ([#24](https://github.com/MrTiKKy/fuel-mate/pull/24), SHA `5e3099c`).
 - **Product definition** — [`docs/product.md`](./product.md) ([#23](https://github.com/MrTiKKy/fuel-mate/pull/23), SHA `370fa5b`).
 - **Statistics honesty** — load error + Retry; map `fuelStation`; history show-more ([#16](https://github.com/MrTiKKy/fuel-mate/pull/16)); Stats **Highlights** + `/insights` deep-link (this PR).

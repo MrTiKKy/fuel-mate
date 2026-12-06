@@ -21,8 +21,8 @@ import { StatsFiltersBar } from "@/features/statistics/components/stats-filters-
 import { StatsSkeleton } from "@/features/statistics/components/stats-skeleton";
 import { StatsSummaryCard } from "@/features/statistics/components/stats-summary-card";
 import { VehicleComparisonGrid } from "@/features/statistics/components/vehicle-comparison-grid";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import { useStatistics } from "@/features/statistics/hooks/use-statistics";
-import { formatCurrency, formatDistance, formatNumber } from "@/lib/formatters";
 
 const StatsCharts = dynamic(
   () =>
@@ -41,6 +41,7 @@ const StatsCharts = dynamic(
 );
 
 export function StatisticsPageClient() {
+  const fmt = useFormatters();
   const {
     cars,
     filters,
@@ -116,44 +117,42 @@ export function StatisticsPageClient() {
                     <StatsSummaryCard
                       label="Avg. consumption"
                       value={summary.averageConsumption}
-                      format={(v) =>
-                        v > 0 ? `${v.toFixed(2)}` : "—"
-                      }
-                      hint="L/100km"
+                      format={(v) => (v > 0 ? fmt.consumption(v) : "—")}
+                      hint={fmt.consumptionUnit === "l_100km" ? "Average" : "Converted"}
                       icon={Gauge}
                     />
                     <StatsSummaryCard
                       label="Cost / 100 km"
                       value={summary.costPer100Km}
-                      format={(v) => (v > 0 ? formatCurrency(v) : "—")}
+                      format={(v) => (v > 0 ? fmt.money(v) : "—")}
                       icon={Droplets}
                     />
                     <StatsSummaryCard
                       label="Cost / km"
                       value={summary.costPerKm}
-                      format={(v) => (v > 0 ? formatCurrency(v) : "—")}
+                      format={(v) => (v > 0 ? fmt.money(v) : "—")}
                     />
                     <StatsSummaryCard
                       label="Total fuel cost"
                       value={summary.totalFuelCost}
-                      format={(v) => formatCurrency(v)}
+                      format={(v) => fmt.money(v)}
                       icon={Fuel}
                     />
                     <StatsSummaryCard
-                      label="Total liters"
+                      label="Total volume"
                       value={summary.totalLiters}
-                      format={(v) => `${formatNumber(v, "en-US", 1)} L`}
+                      format={(v) => fmt.volume(v)}
                     />
                     <StatsSummaryCard
                       label="Total distance"
                       value={summary.distanceTravelled}
-                      format={(v) => formatDistance(v)}
+                      format={(v) => fmt.distance(v)}
                       icon={Route}
                     />
                     <StatsSummaryCard
                       label="Fuel stops"
                       value={summary.stops}
-                      format={(v) => formatNumber(v, "en-US", 0)}
+                      format={(v) => fmt.number(v, 0)}
                       className="col-span-2 md:col-span-1"
                     />
                   </div>

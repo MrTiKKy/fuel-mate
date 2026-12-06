@@ -1,4 +1,6 @@
-import { formatCurrency, formatDistance, formatNumber } from "@/lib/formatters";
+"use client";
+
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import type { VehicleComparison } from "@/features/statistics/services/series";
 
 type VehicleComparisonGridProps = {
@@ -8,6 +10,8 @@ type VehicleComparisonGridProps = {
 export function VehicleComparisonGrid({
   comparisons,
 }: VehicleComparisonGridProps) {
+  const fmt = useFormatters();
+
   if (comparisons.length < 2) return null;
 
   return (
@@ -23,22 +27,19 @@ export function VehicleComparisonGrid({
               label="Consumption"
               value={
                 row.stats.averageConsumption > 0
-                  ? `${row.stats.averageConsumption.toFixed(2)} L/100km`
+                  ? fmt.consumption(row.stats.averageConsumption)
                   : "—"
               }
             />
             <Metric
               label="Fuel cost"
-              value={formatCurrency(row.stats.totalFuelCost)}
+              value={fmt.money(row.stats.totalFuelCost)}
             />
             <Metric
               label="Distance"
-              value={formatDistance(row.stats.distanceTravelled)}
+              value={fmt.distance(row.stats.distanceTravelled)}
             />
-            <Metric
-              label="Fuel stops"
-              value={formatNumber(row.stops, "en-US", 0)}
-            />
+            <Metric label="Fuel stops" value={fmt.number(row.stops, 0)} />
           </dl>
         </div>
       ))}

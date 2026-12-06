@@ -1,6 +1,15 @@
-import type { FuelEntry, FuelStats } from "@/types";
+import type {
+  DistanceUnit,
+  FuelEntry,
+  FuelStats,
+  VolumeUnit,
+} from "@/types";
 import type { MonthSeriesPoint } from "@/features/statistics/services/series";
-import { formatCurrency, formatNumber } from "@/lib/formatters";
+import {
+  formatCurrency,
+  formatDistance,
+  formatVolume,
+} from "@/lib/formatters";
 
 export type InsightTone = "positive" | "neutral" | "warning";
 
@@ -21,8 +30,17 @@ export function generateInsights(input: {
   stats: FuelStats;
   monthly: MonthSeriesPoint[];
   currency?: string;
+  distanceUnit?: DistanceUnit;
+  volumeUnit?: VolumeUnit;
 }): Insight[] {
-  const { entries, stats, monthly, currency = "RON" } = input;
+  const {
+    entries,
+    stats,
+    monthly,
+    currency = "RON",
+    distanceUnit = "km",
+    volumeUnit = "L",
+  } = input;
   const insights: Insight[] = [];
 
   if (entries.length === 0) return insights;
@@ -74,7 +92,7 @@ export function generateInsights(input: {
     const avgStop = stats.totalLiters / entries.length;
     insights.push({
       id: "avg-stop",
-      title: `Average fuel stop is ${formatNumber(avgStop, "en-US", 0)} L`,
+      title: `Average fuel stop is ${formatVolume(avgStop, volumeUnit)}`,
       description: `Across ${entries.length} fill-up${entries.length === 1 ? "" : "s"}.`,
       tone: "neutral",
     });
@@ -102,7 +120,7 @@ export function generateInsights(input: {
   if (longestGap > 0) {
     insights.push({
       id: "longest-gap",
-      title: `Longest stretch between fill-ups was ${formatNumber(longestGap, "ro-RO", 0)} km`,
+      title: `Longest stretch between fill-ups was ${formatDistance(longestGap, distanceUnit)}`,
       description: "Based on distance since last refuel.",
       tone: "positive",
     });

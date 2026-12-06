@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import {
+  consumptionToDisplay,
+  kmToDisplay,
+  litersToDisplay,
+} from "@/lib/formatters/units";
+import { formatConsumption, formatCurrency, formatDistance } from "@/lib/formatters";
+
+describe("unit display conversions", () => {
+  it("converts km to miles", () => {
+    expect(kmToDisplay(100, "mi")).toBeCloseTo(62.137, 2);
+    expect(kmToDisplay(100, "km")).toBe(100);
+  });
+
+  it("converts liters to gallons", () => {
+    expect(litersToDisplay(3.785411784, "gal")).toBeCloseTo(1, 5);
+    expect(litersToDisplay(10, "L")).toBe(10);
+  });
+
+  it("converts L/100km to MPG", () => {
+    expect(consumptionToDisplay(8, "mpg_us")).toBeCloseTo(29.4, 0);
+    expect(consumptionToDisplay(8, "l_100km")).toBe(8);
+  });
+});
+
+describe("settings-aware formatters", () => {
+  it("formats currency with the provided code", () => {
+    expect(formatCurrency(10, "EUR", "en-US")).toMatch(/€|EUR/);
+    expect(formatCurrency(10, "USD", "en-US")).toContain("10");
+  });
+
+  it("formats distance and consumption with unit labels", () => {
+    expect(formatDistance(100, "km", "en-US")).toContain("km");
+    expect(formatDistance(100, "mi", "en-US")).toContain("mi");
+    expect(formatConsumption(6.5, "l_100km", "en-US")).toContain("L/100km");
+    expect(formatConsumption(0, "l_100km")).toBe("—");
+  });
+});

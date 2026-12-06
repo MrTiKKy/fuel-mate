@@ -20,12 +20,13 @@ import type { FuelAction } from "@/features/fuel/components/fuel-actions-menu";
 import { useFuelEntries } from "@/features/fuel/hooks/use-fuel-entries";
 import { formValuesToFuelInput } from "@/features/fuel/utils";
 import { getCarDisplayName } from "@/features/cars/utils";
-import { formatCurrency, formatDistance, formatNumber } from "@/lib/formatters";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import type { FuelEntryFormValues } from "@/lib/validations/fuel";
 import type { FuelEntry } from "@/types";
 import { Droplets, Fuel, Gauge, Route } from "lucide-react";
 
 export function FuelPageClient() {
+  const fmt = useFormatters();
   const {
     entries,
     cars,
@@ -114,42 +115,40 @@ export function FuelPageClient() {
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                   <StatCard
                     label="Fuel cost"
-                    value={formatCurrency(stats.totalFuelCost)}
+                    value={fmt.money(stats.totalFuelCost)}
                     icon={Droplets}
                   />
                   <StatCard
-                    label="Liters"
-                    value={`${formatNumber(stats.totalLiters, "en-US", 1)} L`}
+                    label="Volume"
+                    value={fmt.volume(stats.totalLiters)}
                     icon={Fuel}
                   />
                   <StatCard
                     label="Avg. consumption"
                     value={
                       stats.averageConsumption > 0
-                        ? `${stats.averageConsumption.toFixed(2)} L/100km`
+                        ? fmt.consumption(stats.averageConsumption)
                         : "—"
                     }
                     icon={Gauge}
                   />
                   <StatCard
                     label="Distance"
-                    value={formatDistance(stats.distanceTravelled)}
+                    value={fmt.distance(stats.distanceTravelled)}
                     icon={Route}
                     className="md:col-span-1"
                   />
                   <StatCard
                     label="Cost / km"
                     value={
-                      stats.costPerKm > 0
-                        ? formatCurrency(stats.costPerKm)
-                        : "—"
+                      stats.costPerKm > 0 ? fmt.money(stats.costPerKm) : "—"
                     }
                   />
                   <StatCard
                     label="Cost / 100 km"
                     value={
                       stats.costPer100Km > 0
-                        ? formatCurrency(stats.costPer100Km)
+                        ? fmt.money(stats.costPer100Km)
                         : "—"
                     }
                   />

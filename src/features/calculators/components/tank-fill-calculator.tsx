@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useCurrency } from "@/components/providers/app-settings-provider";
 import { FloatingField } from "@/components/shared/floating-field";
 import { CalculatorShell } from "@/features/calculators/components/calculator-shell";
 import { useCalculatorSession } from "@/features/calculators/hooks/use-calculator-session";
@@ -19,6 +20,7 @@ const INITIAL = {
 };
 
 export function TankFillCalculator() {
+  const currency = useCurrency();
   const {
     values,
     setField,
@@ -59,11 +61,11 @@ export function TankFillCalculator() {
       },
       {
         label: "Total cost",
-        value: formatCalcCurrency(calc.totalCost),
+        value: formatCalcCurrency(calc.totalCost, currency),
         emphasize: true,
       },
     ];
-  }, [values]);
+  }, [values, currency]);
 
   return (
     <CalculatorShell
@@ -96,7 +98,7 @@ export function TankFillCalculator() {
       />
       <FloatingField
         label="Fuel price"
-        suffix="/L"
+        suffix={`${currency}/L`}
         value={values.fuelPrice}
         onChange={(value) => setField("fuelPrice", value)}
         min={0}

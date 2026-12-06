@@ -15,7 +15,6 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { StatCard } from "@/components/shared/stat-card";
 import { Section } from "@/components/shared/section";
-import { EMPTY_CAR_STATS } from "@/features/cars/constants";
 import {
   formatConsumption,
   formatHorsepower,
@@ -27,17 +26,22 @@ import {
 import { formatCurrency, formatNumber } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { Car } from "@/types";
+import type { CarStatsResult } from "@/features/cars/stats";
 
 type CarDetailViewProps = {
   car: Car;
+  stats: CarStatsResult;
   isActive: boolean;
 };
 
-export function CarDetailView({ car, isActive }: CarDetailViewProps) {
-  const stats = {
-    ...EMPTY_CAR_STATS,
-    averageConsumption: car.averageConsumption ?? 0,
-  };
+export function CarDetailView({ car, stats, isActive }: CarDetailViewProps) {
+  const hasFuelLog = stats.totalFuelEntries > 0;
+  const avgHint =
+    stats.averageSource === "log"
+      ? "From fuel log"
+      : stats.averageSource === "profile"
+        ? "From profile"
+        : "No fuel data yet";
 
   return (
     <div className="space-y-6">
@@ -65,25 +69,36 @@ export function CarDetailView({ car, isActive }: CarDetailViewProps) {
         </div>
       </div>
 
-      <Section title="Statistics" description="Per-vehicle totals">
+      <Section
+        title="Statistics"
+        description={
+          hasFuelLog
+            ? "From this vehicle’s fuel log"
+            : "Add fuel entries to unlock live totals"
+        }
+      >
         <div className="grid grid-cols-2 gap-3">
           <StatCard
             label="Fuel entries"
             value={formatNumber(stats.totalFuelEntries, "en-US", 0)}
             icon={Fuel}
-            hint="Placeholder"
+            hint={hasFuelLog ? "Logged fill-ups" : "No fuel data yet"}
           />
           <StatCard
             label="Distance"
-            value={`${formatNumber(stats.totalDistance, "en-US", 0)} km`}
+            value={
+              hasFuelLog
+                ? `${formatNumber(stats.totalDistance, "en-US", 0)} km`
+                : "—"
+            }
             icon={Route}
-            hint="Placeholder"
+            hint={hasFuelLog ? "From fill-up distances" : "No fuel data yet"}
           />
           <StatCard
             label="Fuel cost"
-            value={formatCurrency(stats.totalFuelCost)}
+            value={hasFuelLog ? formatCurrency(stats.totalFuelCost) : "—"}
             icon={Droplets}
-            hint="Placeholder"
+            hint={hasFuelLog ? "Total spent" : "No fuel data yet"}
           />
           <StatCard
             label="Avg. consumption"
@@ -93,7 +108,7 @@ export function CarDetailView({ car, isActive }: CarDetailViewProps) {
                 : "—"
             }
             icon={Gauge}
-            hint="From profile"
+            hint={avgHint}
           />
         </div>
       </Section>

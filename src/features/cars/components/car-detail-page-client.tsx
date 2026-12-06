@@ -33,7 +33,7 @@ type CarDetailPageClientProps = {
 
 export function CarDetailPageClient({ carId }: CarDetailPageClientProps) {
   const router = useRouter();
-  const { car, isActive, isLoading, notFound, refresh } = useCar(carId);
+  const { car, stats, isActive, isLoading, notFound, refresh } = useCar(carId);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -123,7 +123,7 @@ export function CarDetailPageClient({ carId }: CarDetailPageClientProps) {
 
         {!isLoading && car ? (
           <>
-            <CarDetailView car={car} isActive={isActive} />
+            <CarDetailView car={car} stats={stats} isActive={isActive} />
 
             <section className="space-y-3">
               <h2 className="text-sm font-semibold tracking-tight">Actions</h2>

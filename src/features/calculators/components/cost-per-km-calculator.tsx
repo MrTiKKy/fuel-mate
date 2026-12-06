@@ -27,7 +27,9 @@ export function CostPerKmCalculator() {
     activeSavedId,
     activeSavedName,
     markSaved,
-  } = useCalculatorSession("cost-per-km", INITIAL);
+  } = useCalculatorSession("cost-per-km", INITIAL, {
+    prefill: { consumption: "consumption", fuelPrice: "fuelPrice" },
+  });
 
   const results = useMemo(() => {
     const consumption = parsePositiveRequired(values.consumption);

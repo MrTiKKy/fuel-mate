@@ -29,7 +29,9 @@ export function AnnualFuelCalculator() {
     activeSavedId,
     activeSavedName,
     markSaved,
-  } = useCalculatorSession("annual-fuel", INITIAL);
+  } = useCalculatorSession("annual-fuel", INITIAL, {
+    prefill: { consumption: "consumption", fuelPrice: "fuelPrice" },
+  });
 
   const results = useMemo(() => {
     const distancePerYear = parsePositiveRequired(values.distancePerYear);

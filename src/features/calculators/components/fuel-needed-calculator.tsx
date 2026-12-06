@@ -24,7 +24,9 @@ export function FuelNeededCalculator() {
     activeSavedId,
     activeSavedName,
     markSaved,
-  } = useCalculatorSession("fuel-needed", INITIAL);
+  } = useCalculatorSession("fuel-needed", INITIAL, {
+    prefill: { consumption: "consumption" },
+  });
 
   const results = useMemo(() => {
     const distance = parsePositiveRequired(values.distance);

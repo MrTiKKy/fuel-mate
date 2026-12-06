@@ -29,7 +29,9 @@ export function TankFillCalculator() {
     activeSavedId,
     activeSavedName,
     markSaved,
-  } = useCalculatorSession("tank-fill", INITIAL);
+  } = useCalculatorSession("tank-fill", INITIAL, {
+    prefill: { tankCapacity: "tankCapacity", fuelPrice: "fuelPrice" },
+  });
 
   const currentFuelPercent = parsePositive(values.currentFuelPercent);
   const percentError =

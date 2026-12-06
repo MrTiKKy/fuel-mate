@@ -35,9 +35,10 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | Sev | Issue | Where | Suggested fix |
 | --- | --- | --- | --- |
 | **high** | Car detail **Statistics** show zeros with literal `hint="Placeholder"` — not computed from fuel log | `car-detail-view.tsx` + `EMPTY_CAR_STATS` | Compute `CarStats` from IndexedDB fuel entries for that `carId` (reuse `computeFuelStats`); empty → “—” / “No fuel data yet”, drop Placeholder hints |
+| **high** | **Currency ignored** on Statistics + all Calculators (`formatCurrency` / `formatCalcCurrency` default RON) while Fuel uses `useCurrency()` | `features/statistics/**`, `features/calculators/utils.ts:139-149` | Thread settings currency on every money format in these areas |
 | **med** | Display units often **hardcoded** `L`, `L/100km`, `km`, locale `"en-US"` despite Settings volume/distance/consumption | dashboard, fuel page, statistics charts/details, cars utils, calculators suffixes | Central formatters that read settings (or document “storage is metric, display converts”); stop hardcoding `"en-US"` |
 | **med** | About links: `GITHUB_URL = "https://github.com/"`, `WEBSITE_URL = "https://example.com"`; Privacy “coming soon” | `settings/constants.ts`, About section | Point GitHub at real repo `MrTiKKy/fuel-mate` (or hide link); hide/disable Website/Privacy until real URLs exist — no fake destinations |
-| **med** | Statistics **PDF export** is a toast placeholder (“coming soon”) | `export.ts` `exportStatisticsPdfPlaceholder`, `stats-export-bar.tsx` | Hide PDF button or mark disabled with honest copy; keep CSV |
+| **med** | Statistics **PDF export** is a toast placeholder (“coming soon”) | `export.ts:79-87` `exportStatisticsPdfPlaceholder`, `stats-export-bar.tsx:59-70` | Hide PDF button or mark disabled with honest copy; keep CSV/JSON |
 | **med** | Accent colors other than teal are disabled “Coming soon” but still in UI | settings Appearance | Keep teal-only until themed CSS vars exist; or remove disabled options |
 | **med** | `APP_VERSION` / `APP_NAME` duplicated (`settings/constants` vs `lib/constants/navigation`) | both | Single source of truth (prefer package.json / one module) |
 | **low** | Bottom nav “More” uses **Settings** icon — collisions with Settings in More menu | `navigation.ts` | Distinct icon (e.g. `Menu` / `LayoutGrid`) |
@@ -95,12 +96,25 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 ### Statistics `/statistics`
 
-| Sev | Issue | Fix |
-| --- | --- | --- |
-| med | PDF export placeholder | Hide/disable until real |
-| med | Charts/details hardcode liters / L/100km / en-US | Settings-aware |
-| low | Empty / filtered-empty / skeleton / dynamic chart load — good | — |
-| low | Insights list from real series — OK | — |
+**Sources:** `src/app/statistics/page.tsx` → `src/features/statistics/**`. Charts are **data-driven** from IndexedDB fuel (`buildMonthlySeries` / `buildConsumptionTrend` / `buildCostByVehicle`) — **no demo chart series**.
+
+| Sev | Issue | File:line | Suggested fix |
+| --- | --- | --- | --- |
+| **high** | Load `error` is set in the hook but never rendered — failed IDB read looks like empty stats | `use-statistics.ts:22-45`, `statistics-page-client.tsx:43-60` (omits `error`) | Surface error + retry via `refresh`; do not fall through to “No statistics yet” |
+| **high** | Currency displays ignore Settings — `formatCurrency(v)` defaults to RON; Fuel correctly uses `useCurrency()` | `statistics-page-client.tsx:128-139`, `stats-charts.tsx:71,157,219`, `stats-details.tsx:40,83,106`, `vehicle-comparison-grid.tsx:32` | Pass `useCurrency()` into every `formatCurrency` call |
+| **high** | Inline stats insights default `currency = "RON"`; selectors never pass currency | `services/insights.ts:25`, `selectors.ts:64-68` | Thread app currency into `generateInsights` / `buildStatisticsSnapshot` |
+| **med** | PDF export looks real but only toasts “coming soon” | `export.ts:79-87`, `stats-export-bar.tsx:59-70` | Hide or `disabled` + honest label; keep CSV/JSON |
+| **med** | Fuel cost history always maps `station: undefined` → UI always **“No station”** even when legacy `fuelStation` exists | `series.ts:186-196`, `stats-details.tsx:36`, `types/index.ts:70` | Map `entry.fuelStation`; if absent, omit station text |
+| **med** | Mixed locales: `"en-US"` liters/stops vs `ro-RO` distance/currency; insights mix both | `statistics-page-client.tsx:145,156`, `stats-charts.tsx:99,185`, `insights.ts:77` vs `:105` | One locale from settings / browser; stop hardcoding |
+| **med** | Custom period with empty From/To = all time; no From≤To check | `filters.ts:53-60`, `stats-filters-bar.tsx:81-107` | Require both dates or show guidance; reject inverted ranges |
+| **med** | Cost pie has no legend — one vehicle = unlabeled donut | `stats-charts.tsx:194-225` | Add `Legend` or list; hide pie when `< 2` vehicles |
+| **med** | History hard-truncates to 12 with no “show more” | `stats-details.tsx:28,53` | Expand control or link to `/fuel` |
+| **med** | Overview is 7 cards → awkward last row on `md`/`lg` grids | `statistics-page-client.tsx:115-159` | 6 metrics, or deliberate 2×3 / 4+3 layout |
+| **low** | Filter labels not associated (`htmlFor`) | `stats-filters-bar.tsx:34-36,58-60` | Wire `htmlFor` / `aria-labelledby` |
+| **low** | Summary icons inconsistent (3 of 7 missing) | `statistics-page-client.tsx:116-158` | Icons on all or none |
+| **low** | Hardcoded dark chart tooltip colors; ChartCard lacks `aria-label`; `AnimatedNumber` ignores reduced motion | `stats-charts.tsx:27-43`, `chart-card.tsx:36-41`, `animated-number.tsx:13-39` | CSS vars; label charts; respect `prefers-reduced-motion` |
+| **low** | Page “Insights” duplicates `/insights` with a weaker separate engine — no cross-link | `statistics-page-client.tsx:171-176`, `services/insights.ts` vs `features/insights` | Rename to “Highlights”, deep-link, or one engine |
+| **low** | Expandables: `aria-expanded` OK, missing `aria-controls` | `stats-details.tsx:136-150` | Add panel `id` + `aria-controls` |
 
 ### Documents `/documents`, `/documents/[id]`
 
@@ -121,19 +135,40 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 ### Insights `/insights`
 
-| Sev | Issue | Fix |
-| --- | --- | --- |
-| low | Locked / empty / list states from real engine — good | — |
-| med | Insight strings hardcode `L/100km` | Respect consumption unit when formatting |
+**Sources:** `src/app/insights/page.tsx` → `src/features/insights/**`. Rules evaluate **real** fuel/service/documents (`rules/index.ts`); unlock gates are local math — **no mock insight list**. Currency is wired via `useCurrency()` in `use-insights.ts` (good).
+
+| Sev | Issue | File:line | Suggested fix |
+| --- | --- | --- | --- |
+| **med** | Locked state has **no CTA** and **no progress** toward unlock (fuel count / months), despite unlock object exposing those fields | `insight-card.tsx:57-65`, `generator.ts:13-47`, `insights-page-client.tsx:32` | Show progress (`fuelEntries`/`monthsOfData` vs mins) + links to `/fuel` or `/service` |
+| **med** | Hook swallows load failures — no `error` state / retry (unlike statistics hook) | `use-insights.ts:29-50` | Catch → set error; page shows retry |
+| **med** | Insight cards are non-actionable (document expiry / maintenance gap don’t deep-link) | `insight-card.tsx:12-54`, rules e.g. `rules/index.ts:317-382` | Optional CTA by category → `/documents`, `/service`, `/fuel` |
+| **med** | Consumption copy hardcodes `L/100km` | `rules/index.ts:123` | Respect settings consumption unit |
+| **med** | Unlock math uses magic `MIN_MONTHS=3`, `MIN_FUEL/EXPENSES=10`, ~30-day months; copy says “about 3 months” but documents don’t count toward unlock | `generator.ts:9-37`, `insight-card.tsx:62` | Named constants shared with copy; clarify expenses = fuel+service only |
+| **low** | Empty-unlocked (“Looking good”) has no next-step CTA | `insights-page-client.tsx:34-41` | Soft CTA to keep logging |
+| **low** | Severity/category badges are raw tokens (`vehicle_health`, `critical`) — dense on mobile | `insight-card.tsx:31-45` | Human labels; consider icon-only severity on xs |
+| **low** | Loading skeleton has no `aria-busy` (stats skeleton does) | `insights-page-client.tsx:24-29` vs `stats-skeleton.tsx:5` | Match stats a11y pattern |
+| **low** | Dashboard “Learn more” for locked insights just reopens same locked page | `insights-dashboard-section.tsx:57-63` (outside route but same feature) | Point to fuel/service logging instead |
 
 ### Calculators hub + tools + saved
 
-| Sev | Issue | Fix |
-| --- | --- | --- |
-| low | Hub cards from `CALCULATORS` constants — OK | — |
-| med | Input suffixes hardcoded `L/100km` | Align with settings or label “assumes L/100km storage” |
-| low | Shell “Saved as placeholder” is opacity-0 + `aria-hidden` — OK | Prefer empty string |
-| low | Saved list filters/empty — check empty CTA | — |
+**Routes:** `/calculators`, `/fuel`, `/trip`, `/annual`, `/fuel-needed`, `/tank-fill`, `/cost-per-km`, `/maintenance`, `/saved`. Math is pure (`utils.ts`) — **no fake result series**. Main fake/magic risks are **currency**, **defaults**, and **missing car prefill**.
+
+| Sev | Issue | File:line | Suggested fix |
+| --- | --- | --- | --- |
+| **high** | `formatCalcCurrency` hardcodes `currency = "RON"` / `locale = "ro-RO"` — all calculator results ignore Settings | `utils.ts:139-149`; every `*calculator.tsx` result row | Accept currency from `useCurrency()` (or format via shared formatters) |
+| **high** | Trip split `passengers: "2"` makes `hasInput` always true → Reset always enabled; empty trip still “dirty” | `trip-split-calculator.tsx:14-17,29`, `use-calculator-fields.ts:18-21` | Default passengers `""` or exclude default-only fields from `hasInput` |
+| **med** | No prefill from active car (tank capacity, avg consumption, last price) — empty magic blanks | all `INITIAL` blocks e.g. `fuel-cost-calculator.tsx:15-19`, `tank-fill-calculator.tsx:15-19` | Prefill from active car + recent fuel entry when available |
+| **med** | Input suffixes hardcoded `km` / `L` / `L/100km` / `/L` (no currency symbol on price) | e.g. `fuel-cost-calculator.tsx:77-97`, `tank-fill-calculator.tsx:82-103` | Settings-aware units; price suffix `${currency}/L` |
+| **med** | Results toolbar Save/Reset/Copy can overflow narrow widths (`w-[5.75rem]` Save) | `calculator-shell.tsx:150-193` | Icon-only under `sm`, or wrap actions under title |
+| **med** | Saved card action **“Copy”** duplicates the calculation; shell **Copy** writes clipboard — same word, different verbs | `saved-calculation-card.tsx:100-107` vs `calculator-shell.tsx:180-192` | Rename list action to “Duplicate” |
+| **med** | Hub tip uses emoji `⭐` (product elsewhere uses Lucide) | `calculators-hub.tsx:47` | Lucide `Star` inline or “Tap Save/star” |
+| **med** | Custom weights field `placeholder=" "` (space) — floating label only; easy to miss optional semantics | `trip-split-calculator.tsx:112-123` | Real example placeholder when floated, or helper only |
+| **med** | Magic caps: passengers `> 20`, tank percent `> 100` silent fail → “—” with no inline error | `trip-split-calculator.tsx:35-44`, `tank-fill-calculator.tsx:37-46` | Inline validation message under field |
+| **low** | DOM still contains text **“Saved as placeholder”** (opacity-0 + `aria-hidden`) | `calculator-shell.tsx:145-147` | Use `\u00a0` / empty string |
+| **low** | Maintenance cost-per-km shows prose “Add yearly distance” inside result value cell | `maintenance-cost-calculator.tsx:69-74` | Keep “—” + helper under field |
+| **low** | Saved filter select lacks visible label | `saved-calculations-page-client.tsx:59-77` | `aria-label="Filter by calculator"` |
+| **low** | `?saved=` restore fails silently if id/type mismatch | `use-calculator-session.ts:25-38` | Toast “Saved calculation not found” |
+| **low** | Annual `/12` monthly projection is fine math; ensure copy says “even monthly” | `utils.ts:72`, `annual-fuel-calculator.tsx:57-58` | Optional clarifying subtitle |
 
 ### Settings `/settings`
 
@@ -154,24 +189,39 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 | Car detail fuel/distance/cost stats | **Fake** | Compute from IDB |
 | Settings GitHub / Website | **Fake URLs** | Real or hide |
 | Privacy About row | Placeholder | Hide or real policy page (in-repo static OK) |
-| Statistics PDF | Stub | Hide button |
+| Statistics PDF | **Stub** | Hide/disable button (`exportStatisticsPdfPlaceholder`) |
+| Statistics chart series | **Real** (IDB) | Keep; fix empty/legend only |
+| Statistics “No station” | **Fake/misleading** | Drop or map `fuelStation` |
+| Statistics / calculators currency | **Hardcoded RON** | `useCurrency()` everywhere Fuel already does |
+| Stats inline insights locale | Mixed `en-US`/`ro-RO` | Unify |
+| Insights rule list | **Real** (engine) | Keep; add progress/CTAs |
+| Insights unlock thresholds | Magic `3` / `10` | Named constants + UI progress |
 | Accent non-teal | Stub | Hide options |
 | Units display | Hardcoded metric labels | Wire to settings formatters |
-| Calculator defaults | Magic numeric defaults in fields | OK if labeled; prefer last-used / active car tank & consumption from IDB where easy |
-| Nav labels / calculator catalog | Config constants | Keep as named constants |
+| Calculator trip `passengers: "2"` | Magic default | Don’t count as user input until changed |
+| Calculator results currency | **Hardcoded RON** | Pass settings currency into `formatCalcCurrency` |
+| Calculator catalog / hub hint | Config constants | Keep; replace ⭐ emoji |
+| Nav labels | Config constants | Keep as named constants |
 
 ---
 
 ## Prioritized fix order (small PRs)
 
+Global (other areas):
+
 1. **Cars detail — real stats from fuel log** (high; fake data) → branch area: `cars` detail  
-2. **Settings About links + accent honesty** (med; fake URLs / coming-soon clutter)  
-3. **Statistics export bar — hide PDF stub** (med; small)  
-4. **Units/formatters pass** (med; shared; may split dashboard / fuel / statistics / insights)  
-5. **Nav More icon** (low; shell; `#backup` id already present)  
-6. **a11y labels on filter selects** (low; fuel/service/documents)  
-7. **Calculators: prefill from active car / settings units** (med/low; after formatters)  
-8. **Language consistency AuthGate** (low; product decision)
+2. **Settings About links + accent honesty** (med; fake URLs / coming-soon clutter)
+
+**Statistics / Insights / Calculators only** (this deep-dive):
+
+3. **Currency pass — Statistics + Calculators** (high) — thread `useCurrency()` through stats formatters + `formatCalcCurrency`; stop RON defaults on these screens  
+4. **Statistics honesty** (high/med) — surface load `error`; hide/disable PDF stub; stop “No station” fake line (`series.ts` / `stats-details.tsx`)  
+5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"`  
+6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook  
+7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify  
+8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price; settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate”  
+9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text  
+10. **Nav More icon / AuthGate language** (low; outside these three areas)
 
 After each merge, tick the item here and in `docs/roadmap.md`.
 

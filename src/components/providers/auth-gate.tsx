@@ -10,6 +10,13 @@ import { Label } from "@/components/ui/label";
 import { APP_NAME } from "@/lib/constants/navigation";
 import { cn } from "@/lib/utils";
 import {
+  authSubmitErrorMessage,
+  hasAuthFieldErrors,
+  MIN_PASSWORD_LENGTH,
+  validateAuthForm,
+  type AuthFieldErrors,
+} from "@/features/auth/credentials-validation";
+import {
   clearGuestLocal,
   collectLocalMigratePayload,
   enableGuestLocal,
@@ -41,6 +48,7 @@ export function AuthGate({ children }: AuthGateProps) {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [progress, setProgress] = useState("Preparing…");
   const [localCount, setLocalCount] = useState(0);
   const [cloudCount, setCloudCount] = useState(0);
@@ -73,20 +81,22 @@ export function AuthGate({ children }: AuthGateProps) {
           // Returning cloud users (incl. after a prior guest session) must
           // re-enter cloud mode so ongoing push is enabled (ADR 0004 follow-up).
           setDataMode("cloud");
-          setProgress("Syncing from Neon…");
+          setProgress("Downloading your cloud garage…");
           const snapshot = await fetchCloudSnapshot(true);
           await hydrateIndexedDbFromCloud(snapshot);
           if (!cancelled) setPhase("ready");
           return;
         }
 
-        setProgress("Checking local data…");
+        setProgress("Checking data on this device…");
         const local = await collectLocalMigratePayload();
         if (cancelled) return;
 
         const cloudRes = await fetch("/api/migrate");
         if (!cloudRes.ok) {
-          throw new Error("Could not read cloud summary");
+          throw new Error(
+            "Couldn’t reach your cloud garage. Check your connection and try again.",
+          );
         }
         const cloudJson = (await cloudRes.json()) as {
           summary: {
@@ -144,22 +154,30 @@ export function AuthGate({ children }: AuthGateProps) {
 
   const onSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
-    setSubmitting(true);
     setError(null);
+
+    const nextFieldErrors = validateAuthForm({
+      mode,
+      email,
+      password,
+      name,
+    });
+    setFieldErrors(nextFieldErrors);
+    if (hasAuthFieldErrors(nextFieldErrors)) {
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const result = await signIn("credentials", {
-        email,
+        email: email.trim(),
         password,
-        name,
+        name: name.trim(),
         mode,
         redirect: false,
       });
       if (result?.error) {
-        setError(
-          mode === "signup"
-            ? "Could not create the account. Email already in use?"
-            : "Incorrect email or password.",
-        );
+        setError(authSubmitErrorMessage(mode, result.error));
         return;
       }
     } finally {
@@ -181,7 +199,7 @@ export function AuthGate({ children }: AuthGateProps) {
           <div>
             <p className="text-sm font-semibold tracking-tight">{APP_NAME}</p>
             <p className="text-xs text-muted-foreground">
-              Cloud sync optional · IndexedDB on device
+              Use on this device, or sync with an account
             </p>
           </div>
         </div>
@@ -195,60 +213,97 @@ export function AuthGate({ children }: AuthGateProps) {
         ) : null}
 
         {phase === "auth" ? (
-          <form className="space-y-4" onSubmit={(e) => void onSubmit(e)}>
+          <form className="space-y-4" onSubmit={(e) => void onSubmit(e)} noValidate>
             <div>
               <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                An account syncs data to Neon. You can also continue on this
-                device only, without an account.
+                An account keeps your garage in sync across devices. Or skip
+                ahead and keep everything on this device only.
               </p>
             </div>
 
             {mode === "signup" ? (
-              <Field id="auth-name" label="Name">
+              <Field
+                id="auth-name"
+                label="Name"
+                hint="Optional — shown in your account."
+                error={fieldErrors.name}
+              >
                 <Input
                   id="auth-name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    setFieldErrors((prev) => ({ ...prev, name: undefined }));
+                  }}
                   className="h-11 rounded-2xl"
                   placeholder="Alex"
+                  autoComplete="name"
+                  aria-invalid={Boolean(fieldErrors.name)}
+                  aria-describedby={
+                    fieldErrors.name ? "auth-name-error" : "auth-name-hint"
+                  }
                 />
               </Field>
             ) : null}
 
-            <Field id="auth-email" label="Email">
+            <Field
+              id="auth-email"
+              label="Email"
+              error={fieldErrors.email}
+            >
               <Input
                 id="auth-email"
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                }}
                 className="h-11 rounded-2xl"
                 placeholder="you@email.com"
                 autoComplete="email"
+                aria-invalid={Boolean(fieldErrors.email)}
+                aria-describedby={
+                  fieldErrors.email ? "auth-email-error" : undefined
+                }
               />
             </Field>
 
-            <Field id="auth-password" label="Password">
+            <Field
+              id="auth-password"
+              label="Password"
+              hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+              error={fieldErrors.password}
+            >
               <Input
                 id="auth-password"
                 type="password"
                 required
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setFieldErrors((prev) => ({ ...prev, password: undefined }));
+                }}
                 className="h-11 rounded-2xl"
                 autoComplete={
                   mode === "signup" ? "new-password" : "current-password"
                 }
+                aria-invalid={Boolean(fieldErrors.password)}
+                aria-describedby={
+                  fieldErrors.password
+                    ? "auth-password-error"
+                    : "auth-password-hint"
+                }
               />
-              <p className="text-[11px] text-muted-foreground">
-                At least 6 characters.
-              </p>
             </Field>
 
             {error ? (
-              <p className="text-sm text-destructive">{error}</p>
+              <p className="text-sm text-destructive" role="alert">
+                {error}
+              </p>
             ) : null}
 
             <Button
@@ -270,6 +325,7 @@ export function AuthGate({ children }: AuthGateProps) {
               onClick={() => {
                 setMode((m) => (m === "login" ? "signup" : "login"));
                 setError(null);
+                setFieldErrors({});
               }}
             >
               {mode === "signup"
@@ -286,22 +342,29 @@ export function AuthGate({ children }: AuthGateProps) {
               </div>
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 w-full rounded-2xl"
-              onClick={() => {
-                enableGuestLocal();
-                setError(null);
-                setPhase("ready");
-              }}
-            >
-              Continue on this device
-            </Button>
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Data stays in IndexedDB in this browser. You can create an account
-              later from Settings for cloud sync.
-            </p>
+            <div className="space-y-2 rounded-2xl border border-border/50 bg-muted/20 p-3">
+              <p className="text-xs font-medium text-foreground">
+                Prefer no account?
+              </p>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                Continue on this device keeps your garage in this browser only.
+                You can create an account later from Settings to turn on cloud
+                sync.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 w-full rounded-2xl"
+                onClick={() => {
+                  enableGuestLocal();
+                  setError(null);
+                  setFieldErrors({});
+                  setPhase("ready");
+                }}
+              >
+                Continue on this device
+              </Button>
+            </div>
           </form>
         ) : null}
 
@@ -309,74 +372,92 @@ export function AuthGate({ children }: AuthGateProps) {
           <div className="space-y-4">
             <StatusBlock
               icon={<Sparkles className="size-5 text-primary" />}
-              title="Data on this device and in the cloud"
-              description={`Local: ${localCount} · Cloud: ${cloudCount}. Choose how to combine them.`}
+              title="This device and your cloud both have data"
+              description={`This device: ${localCount} items · Cloud: ${cloudCount} items. Choose what to keep.`}
             />
-            <Button
-              className="h-11 w-full rounded-2xl"
-              onClick={() =>
-                void (async () => {
-                  try {
-                    setPhase("migrating");
-                    await runMigrate("merge", userId, setProgress);
-                    await hydrateIndexedDbFromCloud();
-                    setPhase("ready");
-                  } catch (err) {
-                    setError(
-                      err instanceof Error ? err.message : "Migration failed",
-                    );
-                    setPhase("error");
-                  }
-                })()
-              }
-            >
-              Merge (keep both)
-            </Button>
-            <Button
-              variant="secondary"
-              className="h-11 w-full rounded-2xl"
-              onClick={() =>
-                void (async () => {
-                  try {
-                    setPhase("migrating");
-                    await runMigrate("cloud", userId, setProgress);
-                    await hydrateIndexedDbFromCloud();
-                    setPhase("ready");
-                  } catch (err) {
-                    setError(
-                      err instanceof Error ? err.message : "Migration failed",
-                    );
-                    setPhase("error");
-                  }
-                })()
-              }
-            >
-              Prefer cloud (keep existing cloud rows)
-            </Button>
-            <Button
-              variant="outline"
-              className="h-11 w-full rounded-2xl"
-              onClick={() =>
-                void (async () => {
-                  try {
-                    setPhase("migrating");
-                    await runMigrate("local", userId, setProgress);
-                    await hydrateIndexedDbFromCloud();
-                    setPhase("ready");
-                  } catch (err) {
-                    setError(
-                      err instanceof Error ? err.message : "Migration failed",
-                    );
-                    setPhase("error");
-                  }
-                })()
-              }
-            >
-              Prefer local (update matching rows)
-            </Button>
+            <div className="space-y-2">
+              <Button
+                className="h-11 w-full rounded-2xl"
+                onClick={() =>
+                  void (async () => {
+                    try {
+                      setPhase("migrating");
+                      await runMigrate("merge", userId, setProgress);
+                      await hydrateIndexedDbFromCloud();
+                      setPhase("ready");
+                    } catch (err) {
+                      setError(
+                        err instanceof Error ? err.message : "Migration failed",
+                      );
+                      setPhase("error");
+                    }
+                  })()
+                }
+              >
+                Keep both (recommended)
+              </Button>
+              <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
+                Combines everything. Matching items are updated; nothing is
+                thrown away just because it exists in both places.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Button
+                variant="secondary"
+                className="h-11 w-full rounded-2xl"
+                onClick={() =>
+                  void (async () => {
+                    try {
+                      setPhase("migrating");
+                      await runMigrate("cloud", userId, setProgress);
+                      await hydrateIndexedDbFromCloud();
+                      setPhase("ready");
+                    } catch (err) {
+                      setError(
+                        err instanceof Error ? err.message : "Migration failed",
+                      );
+                      setPhase("error");
+                    }
+                  })()
+                }
+              >
+                Prefer cloud when both exist
+              </Button>
+              <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
+                Keeps the cloud copy for items that already exist online. New
+                items from this device are still added.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Button
+                variant="outline"
+                className="h-11 w-full rounded-2xl"
+                onClick={() =>
+                  void (async () => {
+                    try {
+                      setPhase("migrating");
+                      await runMigrate("local", userId, setProgress);
+                      await hydrateIndexedDbFromCloud();
+                      setPhase("ready");
+                    } catch (err) {
+                      setError(
+                        err instanceof Error ? err.message : "Migration failed",
+                      );
+                      setPhase("error");
+                    }
+                  })()
+                }
+              >
+                Prefer this device when both exist
+              </Button>
+              <p className="px-1 text-[11px] leading-relaxed text-muted-foreground">
+                Uses what’s on this device for matching items, then syncs that
+                result to the cloud.
+              </p>
+            </div>
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              IndexedDB is not wiped. On the same id, cloud strategy skips
-              existing rows; local/merge updates your rows.
+              Your device copy is not wiped. You can export a backup anytime
+              from Settings.
             </p>
           </div>
         ) : null}
@@ -384,7 +465,7 @@ export function AuthGate({ children }: AuthGateProps) {
         {phase === "migrating" ? (
           <StatusBlock
             icon={<LoaderCircle className="size-5 animate-spin text-primary" />}
-            title="Migrating to Neon…"
+            title="Syncing your garage…"
             description={progress}
           />
         ) : null}
@@ -414,9 +495,9 @@ async function runMigrate(
   userId: string,
   setProgress: (value: string) => void,
 ) {
-  setProgress("Collecting IndexedDB…");
+  setProgress("Gathering data on this device…");
   const local = await collectLocalMigratePayload();
-  setProgress("Uploading to Neon…");
+  setProgress("Uploading to your cloud garage…");
   const res = await fetch("/api/migrate", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -435,7 +516,10 @@ async function runMigrate(
     const body = (await res.json().catch(() => null)) as {
       error?: string;
     } | null;
-    throw new Error(body?.error ?? "Migration request failed");
+    throw new Error(
+      body?.error ??
+        "Couldn’t upload to the cloud. Check your connection and try again.",
+    );
   }
   const result = (await res.json()) as { migratedAt: string };
   markMigrationCompleted(userId, result.migratedAt);
@@ -445,16 +529,29 @@ async function runMigrate(
 function Field({
   id,
   label,
+  hint,
+  error,
   children,
 }: {
   id: string;
   label: string;
+  hint?: string;
+  error?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       {children}
+      {error ? (
+        <p id={`${id}-error`} className="text-[11px] text-destructive" role="alert">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className="text-[11px] text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

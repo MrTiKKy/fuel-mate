@@ -40,7 +40,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 - [ ] **Durable offline outbox** — survive reload while offline; beyond in-memory debounce queue.
 - [ ] **Incremental sync API** — deferred behind UI polish / product docs; full-dump transport remains (debounced).
 - [ ] **Prisma as source of truth or retire it** — `prisma/schema.prisma` is reference-only; drift vs Neon SQL editor is likely. Prefer additive SQL only; never destructive live migrate.
-- [ ] **Auth hardening (code-side)** — validation, clearer errors, client UX. Email verification / OAuth / paid email → Needs Andi.
+- [x] **Auth hardening (code-side)** — validation, clearer errors, guest/migrate copy, `/auth` loading (this PR). Email verification / OAuth / paid email → Needs Andi.
 - [ ] **Expand tests beyond smoke** — migrate/auth coverage without live Neon where possible; live DB jobs need Andi secrets.
 
 ## Agent-team process (meta)

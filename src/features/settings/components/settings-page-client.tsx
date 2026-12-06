@@ -513,16 +513,16 @@ export function SettingsPageClient() {
                   <SettingsRow label="Mode">
                     <span className="text-sm text-muted-foreground">
                       {isGuestLocal()
-                        ? "Device only (guest)"
+                        ? "This device only"
                         : "Not signed in"}
                     </span>
                   </SettingsRow>
                   <SettingsDivider />
                   <div className="space-y-2 p-4">
                     <p className="text-xs leading-relaxed text-muted-foreground">
-                      Create an account to sync this device&apos;s IndexedDB
-                      data to Neon. Local data is kept until you choose a
-                      migrate strategy.
+                      Your garage stays on this device until you sign in.
+                      Creating an account turns on cloud sync — if you already
+                      have cloud data, you&apos;ll choose what to keep.
                     </p>
                     <Button
                       type="button"

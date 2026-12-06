@@ -32,7 +32,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 ## Agent team
 
-See root [`AGENTS.md`](./AGENTS.md) for stack, conventions, standing autonomy rules, and the Research → Architect → Developer → QA → Reviewer workflow (merge gate: CI + Reviewer). Living plan: [`docs/roadmap.md`](./docs/roadmap.md). Architecture / backlog: [`docs/architecture.md`](./docs/architecture.md), [`docs/backlog.md`](./docs/backlog.md).
+See root [`AGENTS.md`](./AGENTS.md) for stack, conventions, standing autonomy rules, and the Research → Architect → Developer → QA → Reviewer workflow (merge gate: CI + Reviewer). Living plan: [`docs/roadmap.md`](./docs/roadmap.md). Feature purpose audit: [`docs/features.md`](./docs/features.md). Architecture / backlog: [`docs/architecture.md`](./docs/architecture.md), [`docs/backlog.md`](./docs/backlog.md).
 
 ## Getting started
 

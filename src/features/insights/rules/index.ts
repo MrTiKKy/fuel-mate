@@ -1,4 +1,10 @@
-import { formatCurrency } from "@/lib/formatters";
+import {
+  consumptionToDisplay,
+  consumptionUnitLabel,
+  formatCurrency,
+  formatNumber,
+  volumeUnitLabel,
+} from "@/lib/formatters";
 import { computeFuelStats } from "@/features/fuel/utils";
 import { registerInsightRule } from "@/features/insights/engine/registry";
 import type { InsightContext } from "@/features/insights/engine/types";
@@ -81,11 +87,12 @@ registerInsightRule({
     if (Math.abs(delta) < 3) return null;
 
     const lower = delta < 0;
+    const volumeLabel = volumeUnitLabel(ctx.volumeUnit);
     return makeInsight(
       "fuel-price-trend",
       "fuel",
       `Your average fuel price is ${lower ? "lower" : "higher"} than last month.`,
-      `${formatCurrency(current, ctx.currency)}/L vs ${formatCurrency(previous, ctx.currency)}/L.`,
+      `${formatCurrency(current, ctx.currency)}/${volumeLabel} vs ${formatCurrency(previous, ctx.currency)}/${volumeLabel}.`,
       lower ? "positive" : "info",
       ctx.now,
     );
@@ -116,11 +123,15 @@ registerInsightRule({
     const improvement = ((oldAvg - newAvg) / oldAvg) * 100;
     if (improvement < 4) return null;
 
+    const unitLabel = consumptionUnitLabel(ctx.consumptionUnit);
+    const oldDisplay = consumptionToDisplay(oldAvg, ctx.consumptionUnit);
+    const newDisplay = consumptionToDisplay(newAvg, ctx.consumptionUnit);
+    const digits = ctx.consumptionUnit === "l_100km" ? 1 : 0;
     return makeInsight(
       "fuel-consumption-improved",
       "driving",
       "Fuel consumption has improved.",
-      `Average dropped from ${oldAvg.toFixed(1)} to ${newAvg.toFixed(1)} L/100km.`,
+      `Average dropped from ${formatNumber(oldDisplay, undefined, digits)} to ${formatNumber(newDisplay, undefined, digits)} ${unitLabel}.`,
       "positive",
       ctx.now,
     );

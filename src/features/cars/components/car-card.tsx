@@ -9,9 +9,8 @@ import {
   type CarAction,
 } from "@/features/cars/components/car-actions-menu";
 import { useLongPress } from "@/features/cars/hooks/use-long-press";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import {
-  formatConsumption,
-  formatTankCapacity,
   getCarDisplayName,
   getFuelTypeLabel,
 } from "@/features/cars/utils";
@@ -26,6 +25,7 @@ type CarCardProps = {
 
 export function CarCard({ car, isActive, onAction }: CarCardProps) {
   const router = useRouter();
+  const fmt = useFormatters();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const longPress = useLongPress({
@@ -89,12 +89,18 @@ export function CarCard({ car, isActive, onAction }: CarCardProps) {
         <Metric
           icon={Gauge}
           label="Avg"
-          value={formatConsumption(car.averageConsumption)}
+          value={
+            car.averageConsumption != null
+              ? fmt.consumption(car.averageConsumption)
+              : "—"
+          }
         />
         <Metric
           icon={Droplets}
           label="Tank"
-          value={formatTankCapacity(car.tankCapacity)}
+          value={
+            car.tankCapacity != null ? fmt.volume(car.tankCapacity) : "—"
+          }
         />
       </div>
     </article>

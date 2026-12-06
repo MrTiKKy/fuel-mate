@@ -135,15 +135,19 @@ export function StatisticsPageClient() {
                       icon={Gauge}
                     />
                     <StatsSummaryCard
-                      label="Cost / 100 km"
+                      label={`Cost / 100 ${fmt.distanceUnit === "mi" ? "mi" : "km"}`}
                       value={summary.costPer100Km}
-                      format={(v) => (v > 0 ? fmt.money(v) : "—")}
+                      format={(v) =>
+                        v > 0 ? fmt.costPerDistance(v) : "—"
+                      }
                       icon={Droplets}
                     />
                     <StatsSummaryCard
-                      label="Cost / km"
+                      label={`Cost / ${fmt.distanceUnit === "mi" ? "mi" : "km"}`}
                       value={summary.costPerKm}
-                      format={(v) => (v > 0 ? fmt.money(v) : "—")}
+                      format={(v) =>
+                        v > 0 ? fmt.costPerDistance(v) : "—"
+                      }
                     />
                     <StatsSummaryCard
                       label="Total fuel cost"

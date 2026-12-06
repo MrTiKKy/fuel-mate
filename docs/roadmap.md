@@ -14,13 +14,14 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 1. **Research JTBD pass** — re-align [`docs/features.md`](./features.md) wording against [`docs/product.md`](./product.md) now that both are on `main` (#23, #24).  
    Andi direction: finish/merge in-flight UI polish only; **no new UI slices** until product docs land (gate met — continue honesty leftovers + open polish PRs).
 2. **Trust / honesty leftovers** (from features + ui-review; small PRs):  
-   1. ~~Surface load `error` + retry (Dashboard, Statistics, Fuel, Service, Documents, Cars)~~ — **this PR** (Statistics first in #16; shared `LoadErrorState` for all list pages here)  
+   1. ~~Surface load `error` + retry (Dashboard, Statistics, Fuel, Service, Documents, Cars)~~ — **done** (#25)  
    2. Clarify Stats highlights vs `/insights` — “No station” / history show-more **done** (#16)  
-   3. Finish open polish PRs without expanding scope  
-   4. Calculators prefill / validation / Duplicate naming / Lucide hub tip (if still open)  
-   5. Insights unlock progress + CTAs + deep links (if still open)  
-   6. Keyboard/`Link` list cards; Service filtered-empty; Settings notification honesty  
-   7. Shell a11y (zoom, decorative icons)
+   3. ~~Units/currency leftovers after #11~~ — Cars/Fuel/Dashboard/Insights/Service display via `useFormatters` (this PR); calculator input suffixes still metric follow-up  
+   4. Finish open polish PRs without expanding scope  
+   5. Calculators prefill / validation / Duplicate naming / Lucide hub tip (if still open)  
+   6. Insights unlock progress + CTAs + deep links (if still open)  
+   7. Keyboard/`Link` list cards; Service filtered-empty; Settings notification honesty  
+   8. Shell a11y (zoom, decorative icons)
 3. **Feature-fit sequencing** — continue small PRs from [`docs/features.md`](./features.md) / [`docs/product.md`](./product.md) (CI + separate Reviewer). Prefer honesty over new surface area.
 4. **Document attachments design** — Architect ADR; prefer free/in-repo; paid blob → Needs Andi.
 5. **Durable offline outbox** — survive reload while offline.
@@ -28,7 +29,8 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 
 ## Done
 
-- **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages (this PR; Statistics started in #16).
+- **Units/currency leftovers** — Cars/Fuel/Dashboard/Insights/Service + cost-rate labels via `useFormatters` (this PR; builds on #11). Calculator input unit conversion still open.
+- **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages ([#25](https://github.com/MrTiKKy/fuel-mate/pull/25)).
 - **Features purpose audit** — [`docs/features.md`](./features.md) ([#24](https://github.com/MrTiKKy/fuel-mate/pull/24), SHA `5e3099c`).
 - **Product definition** — [`docs/product.md`](./product.md) ([#23](https://github.com/MrTiKKy/fuel-mate/pull/23), SHA `370fa5b`).
 - **Statistics honesty** — load error + Retry; map `fuelStation`; history show-more ([#16](https://github.com/MrTiKKy/fuel-mate/pull/16)).

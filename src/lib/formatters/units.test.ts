@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   consumptionToDisplay,
+  costPerKmToDisplay,
   kmToDisplay,
   litersToDisplay,
 } from "@/lib/formatters/units";
@@ -20,6 +21,11 @@ describe("unit display conversions", () => {
   it("converts L/100km to MPG", () => {
     expect(consumptionToDisplay(8, "mpg_us")).toBeCloseTo(29.4, 0);
     expect(consumptionToDisplay(8, "l_100km")).toBe(8);
+  });
+
+  it("converts cost-per-km to cost-per-mile", () => {
+    expect(costPerKmToDisplay(1, "km")).toBe(1);
+    expect(costPerKmToDisplay(1, "mi")).toBeCloseTo(1.609, 2);
   });
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useCurrency } from "@/components/providers/app-settings-provider";
+import { useFormatters } from "@/components/providers/app-settings-provider";
 import * as carsRepo from "@/features/cars/repository";
 import * as fuelRepo from "@/features/fuel/repository";
 import * as serviceRepo from "@/features/service/repository";
@@ -22,7 +22,7 @@ const empty: InsightEngineResult = {
 };
 
 export function useInsights() {
-  const currency = useCurrency();
+  const fmt = useFormatters();
   const [result, setResult] = useState<InsightEngineResult>(empty);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -38,7 +38,9 @@ export function useInsights() {
 
       const next = await getInsights({
         now: new Date(),
-        currency,
+        currency: fmt.currency,
+        volumeUnit: fmt.volumeUnit,
+        consumptionUnit: fmt.consumptionUnit,
         cars,
         fuelEntries,
         serviceRecords,
@@ -48,7 +50,7 @@ export function useInsights() {
     } finally {
       setIsLoading(false);
     }
-  }, [currency]);
+  }, [fmt.currency, fmt.volumeUnit, fmt.consumptionUnit]);
 
   useEffect(() => {
     void refresh();

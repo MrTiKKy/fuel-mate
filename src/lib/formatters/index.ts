@@ -81,6 +81,7 @@ export function formatConsumption(
 export {
   consumptionToDisplay,
   consumptionUnitLabel,
+  costPerKmToDisplay,
   distanceUnitLabel,
   kmToDisplay,
   litersToDisplay,

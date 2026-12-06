@@ -40,3 +40,12 @@ export function consumptionUnitLabel(unit: ConsumptionUnit): string {
   if (unit === "mpg_uk") return "MPG (UK)";
   return "L/100km";
 }
+
+/** Convert stored cost-per-km into cost per display distance unit. */
+export function costPerKmToDisplay(
+  costPerKm: number,
+  unit: DistanceUnit,
+): number {
+  if (!Number.isFinite(costPerKm)) return 0;
+  return unit === "mi" ? costPerKm / 0.621371192 : costPerKm;
+}

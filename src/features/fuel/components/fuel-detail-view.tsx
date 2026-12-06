@@ -12,14 +12,9 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Section } from "@/components/shared/section";
 import { StatCard } from "@/components/shared/stat-card";
-import { useCurrency } from "@/components/providers/app-settings-provider";
-import {
-  formatConsumptionValue,
-  formatFuelDate,
-  formatLiters,
-  getFuelTypeLabel,
-} from "@/features/fuel/utils";
-import { formatCurrency, formatDistance } from "@/lib/formatters";
+import { useFormatters } from "@/components/providers/app-settings-provider";
+import { formatFuelDate, getFuelTypeLabel } from "@/features/fuel/utils";
+import { distanceUnitLabel } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 import type { Car, FuelEntry } from "@/types";
 import { getCarDisplayName } from "@/features/cars/utils";
@@ -30,7 +25,8 @@ type FuelDetailViewProps = {
 };
 
 export function FuelDetailView({ entry, car }: FuelDetailViewProps) {
-  const currency = useCurrency();
+  const fmt = useFormatters();
+  const distanceLabel = distanceUnitLabel(fmt.distanceUnit);
 
   return (
     <div className="space-y-6">
@@ -62,22 +58,26 @@ export function FuelDetailView({ entry, car }: FuelDetailViewProps) {
         <div className="grid grid-cols-2 gap-3">
           <StatCard
             label="Total cost"
-            value={formatCurrency(entry.totalCost, currency)}
+            value={fmt.money(entry.totalCost)}
             icon={Droplets}
           />
           <StatCard
             label="Fuel amount"
-            value={formatLiters(entry.liters)}
+            value={fmt.volume(entry.liters)}
             icon={Fuel}
           />
           <StatCard
             label="Distance"
-            value={formatDistance(entry.distanceSinceLastRefuel || 0)}
+            value={fmt.distance(entry.distanceSinceLastRefuel || 0)}
             icon={Route}
           />
           <StatCard
             label="Consumption"
-            value={formatConsumptionValue(entry.consumption)}
+            value={
+              entry.consumption != null && entry.consumption > 0
+                ? fmt.consumption(entry.consumption)
+                : "—"
+            }
             icon={Gauge}
             hint={entry.isFullTank ? "From this fill-up" : "Full tank required"}
           />
@@ -87,26 +87,26 @@ export function FuelDetailView({ entry, car }: FuelDetailViewProps) {
       <DetailSection title="Costs">
         <DetailRow
           icon={Droplets}
-          label="Price / L"
-          value={formatCurrency(entry.pricePerLiter, currency)}
+          label={`Price / ${fmt.volumeUnit === "gal" ? "gal" : "L"}`}
+          value={fmt.pricePerVolume(entry.pricePerLiter)}
         />
         <Separator />
         <DetailRow
           icon={Route}
-          label="Cost / km"
+          label={`Cost / ${distanceLabel}`}
           value={
             entry.costPerKm != null
-              ? formatCurrency(entry.costPerKm, currency)
+              ? fmt.costPerDistance(entry.costPerKm)
               : "—"
           }
         />
         <Separator />
         <DetailRow
           icon={Gauge}
-          label="Cost / 100 km"
+          label={`Cost / 100 ${distanceLabel}`}
           value={
             entry.costPer100Km != null
-              ? formatCurrency(entry.costPer100Km, currency)
+              ? fmt.costPerDistance(entry.costPer100Km)
               : "—"
           }
         />

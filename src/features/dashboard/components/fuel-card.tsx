@@ -4,16 +4,11 @@ import Link from "next/link";
 import { Droplets, Gauge, Route } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { useCurrency } from "@/components/providers/app-settings-provider";
-import {
-  formatConsumptionValue,
-  formatFuelDate,
-  formatLiters,
-  getFuelTypeLabel,
-} from "@/features/fuel/utils";
-import { formatCurrency, formatDistance } from "@/lib/formatters";
+import { useFormatters } from "@/components/providers/app-settings-provider";
+import { formatFuelDate, getFuelTypeLabel } from "@/features/fuel/utils";
 import { cn } from "@/lib/utils";
 import type { FuelEntry } from "@/types";
+import { distanceUnitLabel, volumeUnitLabel } from "@/lib/formatters";
 
 type FuelCardProps = {
   entry: FuelEntry;
@@ -22,7 +17,9 @@ type FuelCardProps = {
 
 /** Dashboard last-fuel-entry card (not the fuel list card). */
 export function FuelCard({ entry, className }: FuelCardProps) {
-  const currency = useCurrency();
+  const fmt = useFormatters();
+  const volumeLabel = volumeUnitLabel(fmt.volumeUnit);
+  const distanceLabel = distanceUnitLabel(fmt.distanceUnit);
 
   return (
     <div
@@ -53,30 +50,31 @@ export function FuelCard({ entry, className }: FuelCardProps) {
       </div>
 
       <div className="relative mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-        <Metric label="Fuel" value={formatLiters(entry.liters)} />
+        <Metric label="Fuel" value={fmt.volume(entry.liters)} />
         <Metric
-          label="Price / L"
-          value={formatCurrency(entry.pricePerLiter, currency)}
+          label={`Price / ${volumeLabel}`}
+          value={fmt.pricePerVolume(entry.pricePerLiter)}
         />
-        <Metric
-          label="Total"
-          value={formatCurrency(entry.totalCost, currency)}
-        />
+        <Metric label="Total" value={fmt.money(entry.totalCost)} />
         <Metric
           label="Distance"
-          value={formatDistance(entry.distanceSinceLastRefuel || 0)}
+          value={fmt.distance(entry.distanceSinceLastRefuel || 0)}
           icon={Route}
         />
         <Metric
           label="Consumption"
-          value={formatConsumptionValue(entry.consumption)}
+          value={
+            entry.consumption != null && entry.consumption > 0
+              ? fmt.consumption(entry.consumption)
+              : "—"
+          }
           icon={Gauge}
         />
         <Metric
-          label="Cost / km"
+          label={`Cost / ${distanceLabel}`}
           value={
             entry.costPerKm != null
-              ? formatCurrency(entry.costPerKm, currency)
+              ? fmt.costPerDistance(entry.costPerKm)
               : "—"
           }
           icon={Droplets}
@@ -97,15 +95,15 @@ function Metric({
 }: {
   label: string;
   value: string;
-  icon?: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon?: React.ComponentType<{ className?: string }>;
 }) {
   return (
-    <div className="rounded-2xl bg-muted/40 px-3 py-2.5">
+    <div className="rounded-2xl border border-border/50 bg-background/50 px-3 py-2.5">
       <p className="flex items-center gap-1 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
-        {Icon ? <Icon className="size-3" strokeWidth={2} /> : null}
+        {Icon ? <Icon className="size-3" /> : null}
         {label}
       </p>
-      <p className="mt-1 truncate text-sm font-medium">{value}</p>
+      <p className="mt-0.5 text-sm font-semibold tabular-nums">{value}</p>
     </div>
   );
 }

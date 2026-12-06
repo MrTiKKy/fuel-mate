@@ -19,8 +19,9 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 
 ### Trust / honesty (priority — see features.md)
 
-- [x] **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages (this PR; Statistics started in #16). Detail-route errors optional follow-up.
+- [x] **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages (#25; Statistics started in #16). Detail-route errors optional follow-up.
 - [x] **Statistics “No station”** — map `fuelStation` / omit when absent (#16).
+- [x] **Units/currency from Settings (display leftovers)** — Cars/Fuel/Dashboard/Insights/Service wired to `useFormatters` after #11 (this PR). Calculator input suffixes/unit conversion still open.
 - [ ] **Stats “Insights” vs `/insights`** — rename Highlights or deep-link; avoid two engines confusing users.
 - [ ] **Finish in-flight polish PRs** — calculators prefill/validation/shell, insights locked UX, APP_VERSION unification, etc. (#15–22); no new UI slices until product docs land.
 - [ ] **List keyboard / Link semantics** — Fuel, Service, Cars cards.

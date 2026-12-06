@@ -40,7 +40,10 @@ export function StatsFiltersBar({
               onChange({ carId: value as StatsFilters["carId"] })
             }
           >
-            <SelectTrigger className="h-11 w-full rounded-xl">
+            <SelectTrigger
+              className="h-11 w-full rounded-xl"
+              aria-label="Vehicle"
+            >
               <SelectValue placeholder="All vehicles" />
             </SelectTrigger>
             <SelectContent>
@@ -64,7 +67,10 @@ export function StatsFiltersBar({
               onChange({ period: value as StatsPeriod })
             }
           >
-            <SelectTrigger className="h-11 w-full rounded-xl">
+            <SelectTrigger
+              className="h-11 w-full rounded-xl"
+              aria-label="Period"
+            >
               <SelectValue placeholder="Period" />
             </SelectTrigger>
             <SelectContent>
@@ -91,6 +97,7 @@ export function StatsFiltersBar({
               onChange={(event) =>
                 onChange({ customFrom: event.target.value })
               }
+              aria-label="From date"
             />
           </div>
           <div className="space-y-1.5">
@@ -102,6 +109,7 @@ export function StatsFiltersBar({
               className="h-11 rounded-xl"
               value={filters.customTo ?? ""}
               onChange={(event) => onChange({ customTo: event.target.value })}
+              aria-label="To date"
             />
           </div>
         </div>

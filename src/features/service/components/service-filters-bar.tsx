@@ -29,7 +29,8 @@ export function ServiceFiltersBar({
       <Input
         value={filters.query}
         onChange={(event) => onChange({ query: event.target.value })}
-        placeholder="Search garage, title, notes…"
+        placeholder="Search title, notes…"
+        aria-label="Search service entries"
         className="h-11 rounded-xl"
       />
 
@@ -40,7 +41,7 @@ export function ServiceFiltersBar({
             onChange({ carId: value as ServiceFilters["carId"] })
           }
         >
-          <SelectTrigger className="h-11 w-full rounded-xl">
+          <SelectTrigger className="h-11 w-full rounded-xl" aria-label="Vehicle">
             <SelectValue placeholder="Vehicle" />
           </SelectTrigger>
           <SelectContent>
@@ -59,7 +60,10 @@ export function ServiceFiltersBar({
             onChange({ type: value as ServiceType | "all" })
           }
         >
-          <SelectTrigger className="h-11 w-full rounded-xl">
+          <SelectTrigger
+            className="h-11 w-full rounded-xl"
+            aria-label="Service type"
+          >
             <SelectValue placeholder="Type" />
           </SelectTrigger>
           <SelectContent className="max-h-72">
@@ -78,7 +82,10 @@ export function ServiceFiltersBar({
             onChange({ status: value as ServiceStatus | "all" })
           }
         >
-          <SelectTrigger className="h-11 w-full rounded-xl">
+          <SelectTrigger
+            className="h-11 w-full rounded-xl"
+            aria-label="Service status"
+          >
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>

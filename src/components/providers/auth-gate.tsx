@@ -16,6 +16,7 @@ import {
   isGuestLocal,
   isMigrationCompleted,
   markMigrationCompleted,
+  setDataMode,
 } from "@/features/auth/local-migrate";
 import { hydrateIndexedDbFromCloud } from "@/lib/cloud/hydrate-local";
 import { fetchCloudSnapshot } from "@/lib/cloud/client-snapshot";
@@ -69,6 +70,9 @@ export function AuthGate({ children }: AuthGateProps) {
     void (async () => {
       try {
         if (isMigrationCompleted(userId)) {
+          // Returning cloud users (incl. after a prior guest session) must
+          // re-enter cloud mode so ongoing push is enabled (ADR 0004 follow-up).
+          setDataMode("cloud");
           setProgress("Syncing from Neon…");
           const snapshot = await fetchCloudSnapshot(true);
           await hydrateIndexedDbFromCloud(snapshot);

@@ -1,28 +1,26 @@
 # Research — polish slices
 
-## Slice 1 — Cloud delete sync (shipped #2)
+## Slice 1–4 (shipped)
 
-ADR 0002 · `pruneMissing` on ongoing push.
-
-## Slice 2 — Sync reliability (shipped #3)
-
-ADR 0003 · debounce + failure toast + offline skip.
+1. Cloud delete sync — ADR 0002 · [#2](https://github.com/MrTiKKy/fuel-mate/pull/2)  
+2. Push reliability — ADR 0003 · [#3](https://github.com/MrTiKKy/fuel-mate/pull/3)  
+3. Guest local entry — ADR 0004 · [#4](https://github.com/MrTiKKy/fuel-mate/pull/4)
 
 ---
 
-## Slice 3 — Guest / offline entry clarity — current
+## Slice 5 — PWA re-enable (Node 20) — current
 
 **Date:** 2026-12-06  
-**Problem:** AuthGate blocked the entire shell behind credentials, while README/About claimed offline-first / device-only data. Users (and CI without Neon) could not use IndexedDB features without an account that needs `DATABASE_URL`.
+**Problem:** `@ducanh2912/next-pwa` was commented out after Node 24 config-load hangs. Manifest + `/offline` remain; users cannot install / get SW caching in production.
 
 ### Options
 
 | Option | Impact | Scope | Rank |
 | --- | --- | --- | --- |
-| **Guest “continue on device”** | High — restores local-first entry; matches IndexedDB architecture | Small | **1** |
-| Docs-only rewrite (account always required) | Low — honest docs, worse product | Tiny | Rejected |
-| Full guest + multi-device without auth | High risk | Large | Out of scope |
+| **Re-enable existing next-pwa; disable in `development`** | High for install/offline shell | Small | **1** |
+| Migrate to Serwist now | Cleaner long-term | Medium rewrite | Later |
+| Skip PWA; docs-only | Low | Tiny | Rejected |
 
 ### Recommendation
 
-Ship opt-in **Continuă pe dispozitiv** (ADR 0004): local `guest-local` flag + `data-mode=local`; Settings CTA to return to AuthGate for cloud. No env/Vercel changes.
+Ship ADR 0005: wrap config with `withPWAInit`, disable only in development, fallback document `/offline`. Verify `next build` on Node 20/22 emits SW. Also fix ADR 0004 follow-up: restore `data-mode=cloud` when an already-migrated user hydrates after guest.

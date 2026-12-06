@@ -78,16 +78,16 @@ There is **no** incremental row API yet; cloud deletes for ongoing sync are hand
 
 - Intended host: **Vercel** (Next.js defaults; no `vercel.json` in repo).
 - Required project env (see backlog): `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, and documented `USE_CLOUD_DB`.
-- PWA plugin is present but **commented off** in `next.config.ts` (historically hung config load on Node 24).
+- PWA: `withPWAInit` in `next.config.ts` — off in `next dev`, on for `next build` / production (Node 20; avoid Node 24). Fallback document `/offline`. Same-origin `GET /api/*` is **NetworkOnly** (not default NetworkFirst) so session/snapshot/migrate/health are never stale-cached.
 
 ## Risks and tech debt (observed)
 
 1. **~~Deletes do not remove Neon rows~~ (addressed in ADR 0002).** Ongoing sync sends `pruneMissing: true`. Residual risk: failed/queued push, or prune bugs on document_files scoping — still verify in QA.
-2. **`USE_CLOUD_DB` is documented in `.env.example` / README but unused in code.** AuthGate always requires auth + cloud path; there is no code flag to run purely local.
+2. **`USE_CLOUD_DB` is documented in `.env.example` / README but unused in code.** Guest-local + `data-mode` already provide a pure-local path (ADR 0004); the env flag is still dead weight.
 3. **Full-dump sync** remains the transport (debounced, still chatty vs incremental CRUD). Upsert+prune is not one DB transaction; can race with hydrate. Durable offline outbox not built yet.
 4. **Document file blobs:** schema supports Neon bytes / `storage_key`, but hydrate comments note MVP gaps; large attachments via migrate JSON/base64 are fragile.
 5. **Prisma vs hand-written SQL** drift risk; schema changes need dual care.
-6. **PWA disabled** while package and manifest icons remain — offline story is incomplete relative to marketing copy.
+6. **~~PWA disabled~~ (ADR 0005).** Production SW generation restored; still verify install/update UX on devices.
 7. **Credentials auth** with no email verification, rate limiting, or account recovery flows.
 8. **Health endpoint is unauthenticated** — fine for smoke checks, but exposes DB connectivity status.
 9. **~~AuthGate blocks the whole app~~ (ADR 0004).** Guest-local entry works without Neon. Cloud sync still needs env/account (Needs Andi for production Vercel vars).

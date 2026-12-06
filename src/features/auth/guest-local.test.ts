@@ -5,6 +5,7 @@ import {
   getDataMode,
   GUEST_LOCAL_KEY,
   isGuestLocal,
+  setDataMode,
 } from "@/features/auth/local-migrate";
 
 function installMemoryLocalStorage() {
@@ -53,4 +54,12 @@ describe("guest local mode", () => {
     expect(isGuestLocal()).toBe(false);
     expect(getDataMode()).toBe("local");
   });
+
+  it("setDataMode can restore cloud after guest", () => {
+    enableGuestLocal();
+    clearGuestLocal();
+    setDataMode("cloud");
+    expect(getDataMode()).toBe("cloud");
+  });
 });
+

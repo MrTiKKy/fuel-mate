@@ -70,7 +70,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Gaps / bugs / missing.**
 - ~~List hooks return `error` but clients don’t surface it~~ — **done** on Cars list (`LoadErrorState`). Detail pages still a follow-up.
-- Card navigation is pointer/long-press heavy; keyboard/`Link` semantics weak.
+- ~~Card navigation pointer/long-press heavy; weak keyboard/`Link`~~ — **done** (`CarCard` as `Link` + focus ring; long-press still opens actions).
 - Distance/currency on detail may still ignore Settings units in spots (`en-US` / bare `km`).
 - Long-press actions are undiscoverable vs visible overflow menu.
 
@@ -94,7 +94,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Gaps / bugs / missing.**
 - ~~List `error` unused~~ — **done** on Fuel list (`LoadErrorState`). Detail page still a follow-up.
-- List cards not reliably keyboard-accessible (article + long-press pattern).
+- ~~List cards not keyboard-accessible~~ — **done** (`FuelCard` as `Link` + focus ring; actions menu outside the link).
 - Page-level summary stats historically ignored currency/locale in places (verify remaining hardcodes).
 - Dense 6-stat grid on mobile; “This vehicle” labeling vague next to the select.
 
@@ -293,7 +293,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Gaps / bugs / missing.**
 - Filtered-empty can look like true-empty.
-- ~~Hook `error` unsurfaced on list~~ — **done** (`LoadErrorState`). Cards still weak keyboard access.
+- ~~Hook `error` unsurfaced on list~~ — **done** (`LoadErrorState`). ~~Cards weak keyboard access~~ — **done** (`ServiceCard` as `Link`).
 - Search copy historically mentioned fields not on the form (verify current placeholder).
 - Dense filters on mobile.
 
@@ -392,7 +392,7 @@ Ordered for **user trust first**, then polish. Prefer small PRs. Skip paid/Verce
 3. **Land / finish in-flight UI polish PRs** (#15–22) without expanding scope.
 4. **Calculators honesty** — prefill from active car; inline validation; toolbar/Duplicate naming; hub emoji → Lucide (if not merged).
 5. **Insights actionability** — unlock progress + CTAs; deep links on cards; shared threshold constants (if not merged).
-6. **Keyboard / Link semantics** on Fuel, Service, Cars list cards.
+6. ~~**Keyboard / Link semantics** on Fuel, Service, Cars list cards~~ — **done**.
 7. **Settings honesty** — notification copy vs reality; Licenses row (APP_VERSION unified in #22).
 8. **Filtered-empty vs true-empty** on Service (and similar lists).
 9. **Shell a11y** — allow zoom; aria-hidden on decorative nav icons.

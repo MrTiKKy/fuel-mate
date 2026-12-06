@@ -4,10 +4,16 @@ import { useCallback, useRef } from "react";
 
 type LongPressOptions = {
   onLongPress: () => void;
+  /** Optional click handler when not using a native Link/button. */
   onClick?: () => void;
   delay?: number;
 };
 
+/**
+ * Pointer long-press for overflow menus. When the gesture was a long-press,
+ * the subsequent click is suppressed (`preventDefault`) so wrapping `<Link>`s
+ * do not navigate.
+ */
 export function useLongPress({
   onLongPress,
   onClick,
@@ -32,13 +38,18 @@ export function useLongPress({
     }, delay);
   }, [clear, delay, onLongPress]);
 
-  const click = useCallback(() => {
-    if (longPressTriggered.current) {
-      longPressTriggered.current = false;
-      return;
-    }
-    onClick?.();
-  }, [onClick]);
+  const click = useCallback(
+    (event?: React.MouseEvent | React.SyntheticEvent) => {
+      if (longPressTriggered.current) {
+        longPressTriggered.current = false;
+        event?.preventDefault();
+        event?.stopPropagation();
+        return;
+      }
+      onClick?.();
+    },
+    [onClick],
+  );
 
   return {
     onPointerDown: start,

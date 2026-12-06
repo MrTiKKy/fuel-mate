@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { SwipeableRow } from "@/components/shared/swipeable-row";
 import { useCurrency } from "@/components/providers/app-settings-provider";
@@ -45,7 +45,6 @@ export function ServiceCard({
   kmDrivenSince,
   onAction,
 }: ServiceCardProps) {
-  const router = useRouter();
   const currency = useCurrency();
   const [menuOpen, setMenuOpen] = useState(false);
   const normalized = normalizeServiceRecord(record);
@@ -53,7 +52,6 @@ export function ServiceCard({
 
   const longPress = useLongPress({
     onLongPress: () => setMenuOpen(true),
-    onClick: () => router.push(`/service/${record.id}`),
   });
 
   const reminderLabel = !normalized.reminderEnabled
@@ -68,59 +66,66 @@ export function ServiceCard({
 
   return (
     <SwipeableRow onAction={(action) => onAction(record, action)}>
-      <article
-        className={cn(
-          "rounded-3xl border border-border/60 bg-surface-elevated p-4",
-          "animate-[slide-up_0.35s_cubic-bezier(0.16,1,0.3,1)]",
-          "touch-manipulation select-none active:scale-[0.99]",
-        )}
-        {...longPress}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="rounded-lg text-[10px]">
-                {getServiceTypeLabel(normalized.type)}
-              </Badge>
-              <Badge
-                className={cn(
-                  "rounded-lg text-[10px] capitalize hover:bg-inherit",
-                  STATUS_STYLES[status],
-                )}
-              >
-                {STATUS_LABELS[status]}
-              </Badge>
+      <div className="relative">
+        <Link
+          href={`/service/${record.id}`}
+          className={cn(
+            "block rounded-3xl border border-border/60 bg-surface-elevated p-4",
+            "animate-[slide-up_0.35s_cubic-bezier(0.16,1,0.3,1)]",
+            "touch-manipulation select-none outline-none active:scale-[0.99]",
+            "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          )}
+          aria-label={`Open service record ${normalized.title}`}
+          {...longPress}
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="secondary" className="rounded-lg text-[10px]">
+                  {getServiceTypeLabel(normalized.type)}
+                </Badge>
+                <Badge
+                  className={cn(
+                    "rounded-lg text-[10px] capitalize hover:bg-inherit",
+                    STATUS_STYLES[status],
+                  )}
+                >
+                  {STATUS_LABELS[status]}
+                </Badge>
+              </div>
+              <h3 className="mt-2 text-sm font-semibold tracking-tight">
+                {normalized.title}
+              </h3>
             </div>
-            <h3 className="mt-2 text-sm font-semibold tracking-tight">
-              {normalized.title}
-            </h3>
+            <div className="size-10 shrink-0" aria-hidden />
           </div>
-          <div className="pointer-events-auto">
-            <ServiceActionsMenu
-              record={record}
-              open={menuOpen}
-              onOpenChange={setMenuOpen}
-              onAction={(action) => onAction(record, action)}
+
+          <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+            <Meta
+              label="Completed"
+              value={formatServiceDate(normalized.dateCompleted)}
+            />
+            <Meta
+              label="Cost"
+              value={formatCurrency(normalized.cost, currency)}
+            />
+            <Meta label="Repeat" value={reminderLabel} />
+            <Meta
+              label="Notes"
+              value={normalized.notes?.trim() ? "Added" : "—"}
             />
           </div>
-        </div>
+        </Link>
 
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-          <Meta
-            label="Completed"
-            value={formatServiceDate(normalized.dateCompleted)}
-          />
-          <Meta
-            label="Cost"
-            value={formatCurrency(normalized.cost, currency)}
-          />
-          <Meta label="Repeat" value={reminderLabel} />
-          <Meta
-            label="Notes"
-            value={normalized.notes?.trim() ? "Added" : "—"}
+        <div className="pointer-events-auto absolute top-4 right-4 z-10">
+          <ServiceActionsMenu
+            record={record}
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            onAction={(action) => onAction(record, action)}
           />
         </div>
-      </article>
+      </div>
     </SwipeableRow>
   );
 }

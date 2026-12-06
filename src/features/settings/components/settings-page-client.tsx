@@ -50,12 +50,10 @@ import {
   NOTIFICATION_OPTIONS,
   THEME_OPTIONS,
   VOLUME_OPTIONS,
-  WEBSITE_URL,
 } from "@/features/settings/constants";
 import { useSettings } from "@/features/settings/hooks/use-settings";
 import { parseLocaleNumber } from "@/lib/numbers";
 import type {
-  AccentColor,
   ConsumptionUnit,
   CurrencyCode,
   DistanceUnit,
@@ -111,11 +109,7 @@ export function SettingsPageClient() {
 
   const accentOptions = ACCENT_OPTIONS.map((option) => ({
     value: option.value,
-    label:
-      option.value === "teal"
-        ? option.label
-        : `${option.label} · Coming soon`,
-    disabled: option.value !== "teal",
+    label: option.label,
   }));
 
   const dbStatusLabel =
@@ -308,7 +302,7 @@ export function SettingsPageClient() {
 
             <SettingsSection
               title="Appearance"
-              description="Theme and accent (accent colors coming soon)"
+              description="Theme preference · accent is teal until more colors ship"
             >
               <SettingsRow label="Theme">
                 <SettingsSelect
@@ -323,12 +317,12 @@ export function SettingsPageClient() {
               <SettingsDivider />
               <SettingsRow
                 label="Accent color"
-                description="Architecture ready · custom colors not applied yet"
+                description="Only teal is applied in the UI today"
               >
                 <SettingsSelect
-                  value={settings.accentColor}
-                  onValueChange={(value) => {
-                    void patchSettings({ accentColor: value as AccentColor });
+                  value="teal"
+                  onValueChange={() => {
+                    void patchSettings({ accentColor: "teal" });
                   }}
                   options={accentOptions}
                   disabled={isSaving}
@@ -559,27 +553,15 @@ export function SettingsPageClient() {
               </SettingsRow>
               <SettingsDivider />
               <AboutLink
-                label="Privacy"
-                description="Placeholder · coming soon"
-              />
-              <SettingsDivider />
-              <AboutLink
-                label="Licenses"
-                description="Open-source notices"
-              />
-              <SettingsDivider />
-              <AboutLink
                 label="GitHub"
-                description="Repository placeholder"
+                description="Source code and issues"
                 href={GITHUB_URL}
                 icon={<Code2 className="size-4" />}
               />
               <SettingsDivider />
               <AboutLink
-                label="Website"
-                description="Project site placeholder"
-                href={WEBSITE_URL}
-                icon={<ExternalLink className="size-4" />}
+                label="Licenses"
+                description="Open-source notices live in the repository"
               />
               <SettingsDivider />
               <div className="flex items-start gap-3 px-4 py-3.5">

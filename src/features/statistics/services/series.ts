@@ -192,7 +192,7 @@ export function buildFuelCostHistory(entries: FuelEntry[]) {
       totalCost: entry.totalCost,
       liters: entry.liters,
       pricePerLiter: entry.pricePerLiter,
-      station: undefined,
+      station: entry.fuelStation?.trim() || undefined,
     }));
 }
 

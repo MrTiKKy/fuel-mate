@@ -331,8 +331,8 @@ export function SettingsPageClient() {
             </SettingsSection>
 
             <SettingsSection
-              title="Notifications"
-              description="Local reminder preferences · push not enabled"
+              title="Reminder preferences"
+              description="Saved on this device only. No push or system alerts — due items still show in the app (Home / Service)."
             >
               {NOTIFICATION_OPTIONS.map((option, index) => (
                 <div key={option.key}>
@@ -348,7 +348,7 @@ export function SettingsPageClient() {
                       }}
                       disabled={isSaving}
                       className="h-6 w-11 data-[size=default]:h-6 data-[size=default]:w-11"
-                      aria-label={option.label}
+                      aria-label={`${option.label} (saved preference, no push alerts)`}
                     />
                   </SettingsRow>
                 </div>

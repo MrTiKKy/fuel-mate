@@ -297,7 +297,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 - Search copy historically mentioned fields not on the form (verify current placeholder).
 - Dense filters on mobile.
 
-**Confusing UX.** Settings toggles imply alerts work; they don’t push yet.
+**Confusing UX.** ~~Settings toggles imply alerts work~~ — Settings copy now says saved preference / no push (honesty PR).
 
 **Hardcoded / fake.** Stats **real**. Notification helper intentionally placeholder.
 
@@ -335,11 +335,11 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Current state.** Guest CTA present (ADR 0004). GitHub points at real repo; fake Website/Privacy removed. Accents teal-only until themed. `#backup` deep-link from More. **`APP_NAME` / `APP_VERSION` unified** in `lib/constants/app.ts` (#22).
 
-**Gaps.** Notification toggles still don’t deliver alerts. Reset database may appear in more than one place historically. Licenses row inert. Settings load failure may fall back to defaults quietly. `BUILD_VERSION` still a static stamp.
+**Gaps.** Reset database may appear in more than one place historically. Licenses row inert. Settings load failure may fall back to defaults quietly. `BUILD_VERSION` still a static stamp.
 
-**Confusing UX.** “Push not enabled” vs live toggles; storage metrics duplicated (profile vs database).
+**Confusing UX.** Storage metrics duplicated (profile vs database).
 
-**Hardcoded / fake.** **Fixed:** example.com / fake GitHub. Accents no longer show multi “coming soon” clutter. Version no longer duplicated across modules.
+**Hardcoded / fake.** **Fixed:** example.com / fake GitHub. Accents no longer show multi “coming soon” clutter. Version no longer duplicated across modules. **Fixed:** notification section renamed to Reminder preferences with “saved preference / no push” copy (toggles remain prefs only).
 
 **Ideal fit.** Keep single source for app name/version; toggles disabled or clearly “saved preference only”; one currency control; backup deep-link reliable on mobile; never destructive without confirm + export prompt.
 
@@ -393,7 +393,7 @@ Ordered for **user trust first**, then polish. Prefer small PRs. Skip paid/Verce
 4. **Calculators honesty** — prefill from active car; inline validation; toolbar/Duplicate naming; hub emoji → Lucide (if not merged).
 5. **Insights actionability** — unlock progress + CTAs; deep links on cards; shared threshold constants (if not merged).
 6. **Keyboard / Link semantics** on Fuel, Service, Cars list cards.
-7. **Settings honesty** — notification copy vs reality; Licenses row (APP_VERSION unified in #22).
+7. **Settings honesty** — ~~notification copy vs reality~~ (**done**); Licenses row (APP_VERSION unified in #22).
 8. **Filtered-empty vs true-empty** on Service (and similar lists).
 9. **Shell a11y** — allow zoom; aria-hidden on decorative nav icons.
 10. **Document attachments design** (Architect ADR later) — free/in-repo options first.

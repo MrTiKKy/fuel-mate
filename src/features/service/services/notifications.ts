@@ -1,6 +1,7 @@
 /**
- * Notification service abstraction.
- * Push notifications are not implemented yet — this prepares the interface.
+ * Notification service abstraction (placeholder).
+ * Settings “Reminder preferences” are stored prefs only — this helper does not
+ * schedule push or OS alerts. In-app due items come from Home / Service lists.
  */
 
 export type AppNotification = {

@@ -25,7 +25,7 @@ Items that require paid services, domains, Vercel/hosting settings, env vars/sec
 - [ ] **Finish in-flight polish PRs** — calculators prefill/validation/shell, insights locked UX, APP_VERSION unification, etc. (#15–22); no new UI slices until product docs land.
 - [ ] **List keyboard / Link semantics** — Fuel, Service, Cars cards.
 - [ ] **Service filtered-empty** — distinct from true-empty + clear-filters CTA.
-- [ ] **Settings notification honesty** — toggles must not imply push delivery.
+- [x] **Settings notification honesty** — Reminder preferences copy: saved prefs / no push (this PR).
 - [ ] **Shell a11y** — allow user zoom; decorative SideNav icons `aria-hidden`.
 
 ### Platform

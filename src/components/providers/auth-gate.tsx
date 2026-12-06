@@ -273,8 +273,8 @@ export function AuthGate({ children }: AuthGateProps) {
               }}
             >
               {mode === "signup"
-                ? "Already have an account? Sign in"
-                : "Need an account? Sign up"}
+                ? "Already have an account? Log in"
+                : "Need an account? Register"}
             </button>
 
             <div className="relative py-1">

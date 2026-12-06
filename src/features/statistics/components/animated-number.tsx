@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 type AnimatedNumberProps = {
@@ -16,9 +17,15 @@ export function AnimatedNumber({
   className,
   durationMs = 700,
 }: AnimatedNumberProps) {
-  const [display, setDisplay] = useState(0);
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(value);
 
   useEffect(() => {
+    if (reduce) {
+      setDisplay(value);
+      return;
+    }
+
     let frame = 0;
     const start = performance.now();
     const from = display;
@@ -36,7 +43,7 @@ export function AnimatedNumber({
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- animate when value changes only
-  }, [value, durationMs]);
+  }, [value, durationMs, reduce]);
 
   return <span className={cn(className)}>{format(display)}</span>;
 }

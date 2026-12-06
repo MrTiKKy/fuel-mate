@@ -14,7 +14,7 @@ import {
 
 const INITIAL = {
   tripCost: "",
-  passengers: "2",
+  passengers: "",
   customWeights: "",
 };
 
@@ -30,9 +30,18 @@ export function TripSplitCalculator() {
     markSaved,
   } = useCalculatorSession("trip-split", INITIAL);
 
+  const passengers = parsePositiveRequired(values.passengers);
+  const passengersError =
+    values.passengers.trim() !== "" &&
+    (passengers === null ||
+      !Number.isInteger(passengers) ||
+      passengers < 1 ||
+      passengers > 20)
+      ? "Enter a whole number of passengers between 1 and 20."
+      : null;
+
   const results = useMemo(() => {
     const tripCost = parsePositive(values.tripCost);
-    const passengers = parsePositiveRequired(values.passengers);
 
     if (
       tripCost === null ||
@@ -80,7 +89,7 @@ export function TripSplitCalculator() {
     }
 
     return rows;
-  }, [values, currency]);
+  }, [values, passengers, currency]);
 
   return (
     <CalculatorShell
@@ -110,14 +119,20 @@ export function TripSplitCalculator() {
         step={1}
         min={1}
         max={20}
+        placeholder="2"
       />
+      {passengersError ? (
+        <p className="px-1 text-xs text-destructive" role="status">
+          {passengersError}
+        </p>
+      ) : null}
       <FloatingField
         label="Custom split weights"
         value={values.customWeights}
         onChange={(value) => setField("customWeights", value)}
         type="text"
         inputMode="text"
-        placeholder=" "
+        placeholder="1, 1, 2"
       />
       <p className="px-1 text-xs text-muted-foreground">
         Optional: enter one weight per passenger, comma-separated (e.g. 1, 1,

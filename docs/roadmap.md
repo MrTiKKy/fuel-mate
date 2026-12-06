@@ -10,21 +10,17 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 
 ## Next
 
-1. **UI polish + real-data pass** — full findings in [`docs/ui-review.md`](./ui-review.md).  
-   Status: review docs PR first; then small fix PRs in this order:
-   1. Cars detail — wire stats from IndexedDB fuel log (remove Placeholder zeros)
-   2. Settings About — real/hide fake GitHub·Website·Privacy; accent honesty
-   3. Statistics — hide PDF export stub
-   4. Settings-aware units/formatters (dashboard / fuel / stats / insights)
-   5. Shell — More nav icon (`#backup` id already present)
-   6. a11y labels on filter selects
-   7. Calculators prefill from active car (**prefill PR**) / units + overflow still open
-   8. AuthGate language consistency (PR #14)
-2. **Incremental sync API** — deferred until UI polish tranche progresses (Andi direction).
-3. **Durable offline outbox** — survive reload while offline.
+1. **Finish in-flight UI polish merges only** — no **new** UI slices until product docs land (Andi direction 2026-12-06). Remaining polish already opened/queued may complete under CI + Reviewer; inventory still in [`docs/ui-review.md`](./ui-review.md).
+2. **Product review docs**
+   1. [`docs/product.md`](./product.md) — purpose, users, problem, JTBD, main journeys (Research).
+   2. [`docs/features.md`](./features.md) — every feature: purpose, need, real use, current state, gaps / bugs / fake data (Research + Architect).
+3. **Feature-fit sequencing** — from product + features, update this roadmap and [`docs/backlog.md`](./backlog.md), then implement **small feature-fit PRs** (CI + separate Reviewer). Prefer honesty (real data, settings-aware units/currency, clear empty/locked states) over new surface area.
+4. **Incremental sync API** — deferred until after product review / early feature-fit progress (Andi direction).
+5. **Durable offline outbox** — survive reload while offline.
 
 ## Done
 
+- **UI polish tranche (partial)** — review doc + multiple small PRs (cars stats, Settings About, stats PDF, units/formatters, More icon, filter a11y, AuthGate EN, stats custom range/pie, etc.). See GitHub merges on `main` and ticks in [`docs/ui-review.md`](./ui-review.md).
 - **Remove unused `USE_CLOUD_DB`** — ADR 0006 ([#6](https://github.com/MrTiKKy/fuel-mate/pull/6), SHA `3701a51`).
 - **PWA re-enable (Node 20)** — ADR 0005 ([#5](https://github.com/MrTiKKy/fuel-mate/pull/5), SHA `f33ec59`).
 - **Guest / offline entry** — ADR 0004 ([#4](https://github.com/MrTiKKy/fuel-mate/pull/4), SHA `f9811f9`).

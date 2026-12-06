@@ -11,11 +11,11 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 
 ## Next
 
-1. **Architect [`docs/features.md`](./features.md)** — purpose audit (this PR). `docs/product.md` is on `main` (#23) — re-align JTBD wording if needed.  
-   Andi direction: finish/merge in-flight UI polish only; **no new UI slices** until product docs land (features completing that gate).
+1. **Research JTBD pass** — re-align [`docs/features.md`](./features.md) wording against [`docs/product.md`](./product.md) now that both are on `main` (#23, #24).  
+   Andi direction: finish/merge in-flight UI polish only; **no new UI slices** until product docs land (gate met — continue honesty leftovers + open polish PRs).
 2. **Trust / honesty leftovers** (from features + ui-review; small PRs):  
-   1. Surface load `error` + retry (Dashboard, Statistics, Fuel, Service, Documents, Cars)  
-   2. Statistics — drop always-“No station”; clarify Stats highlights vs `/insights`  
+   1. Surface load `error` + retry (Dashboard, Fuel, Service, Documents, Cars) — Statistics **done** (#16)  
+   2. Clarify Stats highlights vs `/insights` — “No station” / history show-more **done** (#16)  
    3. Finish open polish PRs (#15–22) without expanding scope  
    4. Calculators prefill / validation / Duplicate naming / Lucide hub tip (if still open)  
    5. Insights unlock progress + CTAs + deep links (if still open)  
@@ -28,7 +28,9 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 
 ## Done
 
+- **Features purpose audit** — [`docs/features.md`](./features.md) ([#24](https://github.com/MrTiKKy/fuel-mate/pull/24), SHA `5e3099c`).
 - **Product definition** — [`docs/product.md`](./product.md) ([#23](https://github.com/MrTiKKy/fuel-mate/pull/23), SHA `370fa5b`).
+- **Statistics honesty** — load error + Retry; map `fuelStation`; history show-more ([#16](https://github.com/MrTiKKy/fuel-mate/pull/16)).
 - **Statistics filters / cost pie clarity** — [#19](https://github.com/MrTiKKy/fuel-mate/pull/19).
 - **Settings-aware formatters (currency/units pass)** — [#11](https://github.com/MrTiKKy/fuel-mate/pull/11).
 - **AuthGate English** — [#14](https://github.com/MrTiKKy/fuel-mate/pull/14).

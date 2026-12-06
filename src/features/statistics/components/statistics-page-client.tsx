@@ -47,6 +47,8 @@ export function StatisticsPageClient() {
     filters,
     updateFilters,
     isLoading,
+    error,
+    refresh,
     summary,
     monthly,
     consumptionTrend,
@@ -70,16 +72,35 @@ export function StatisticsPageClient() {
         subtitle={
           isLoading
             ? "Loading analytics…"
-            : hasFilteredFuel
-              ? `${summary.stops} stop${summary.stops === 1 ? "" : "s"} in range`
-              : "Insights from your driving data"
+            : error
+              ? "Couldn’t load analytics"
+              : hasFilteredFuel
+                ? `${summary.stops} stop${summary.stops === 1 ? "" : "s"} in range`
+                : "Insights from your driving data"
         }
       />
 
       <PageContainer className="space-y-7 pb-10">
         {isLoading ? <StatsSkeleton /> : null}
 
-        {!isLoading && !hasAnyFuel ? (
+        {!isLoading && error ? (
+          <EmptyState
+            icon={BarChart3}
+            title="Couldn't load statistics"
+            description={error}
+            action={
+              <Button
+                type="button"
+                className="h-11 rounded-xl px-5"
+                onClick={() => void refresh()}
+              >
+                Retry
+              </Button>
+            }
+          />
+        ) : null}
+
+        {!isLoading && !error && !hasAnyFuel ? (
           <EmptyState
             icon={BarChart3}
             title="No statistics yet."
@@ -92,7 +113,7 @@ export function StatisticsPageClient() {
           />
         ) : null}
 
-        {!isLoading && hasAnyFuel ? (
+        {!isLoading && !error && hasAnyFuel ? (
           <>
             <StatsFiltersBar
               cars={cars}

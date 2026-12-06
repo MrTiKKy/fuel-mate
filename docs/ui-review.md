@@ -100,21 +100,21 @@ Shell: `AppShell` + `SideNav` / `BottomNav` (`src/components/layout`).
 
 | Sev | Issue | File:line | Suggested fix |
 | --- | --- | --- | --- |
-| **high** | Load `error` is set in the hook but never rendered — failed IDB read looks like empty stats | `use-statistics.ts:22-45`, `statistics-page-client.tsx:43-60` (omits `error`) | Surface error + retry via `refresh`; do not fall through to “No statistics yet” |
+| **high** | Load `error` is set in the hook but never rendered — failed IDB read looks like empty stats | `use-statistics.ts:22-45`, `statistics-page-client.tsx:43-60` (omits `error`) | Surface error + retry via `refresh`; do not fall through to “No statistics yet” — **done** |
 | **high** | Currency displays ignore Settings — `formatCurrency(v)` defaults to RON; Fuel correctly uses `useCurrency()` | `statistics-page-client.tsx:128-139`, `stats-charts.tsx:71,157,219`, `stats-details.tsx:40,83,106`, `vehicle-comparison-grid.tsx:32` | Pass `useCurrency()` into every `formatCurrency` call |
 | **high** | Inline stats insights default `currency = "RON"`; selectors never pass currency | `services/insights.ts:25`, `selectors.ts:64-68` | Thread app currency into `generateInsights` / `buildStatisticsSnapshot` |
-| **med** | PDF export looks real but only toasts “coming soon” | `export.ts:79-87`, `stats-export-bar.tsx:59-70` | Hide or `disabled` + honest label; keep CSV/JSON |
-| **med** | Fuel cost history always maps `station: undefined` → UI always **“No station”** even when legacy `fuelStation` exists | `series.ts:186-196`, `stats-details.tsx:36`, `types/index.ts:70` | Map `entry.fuelStation`; if absent, omit station text |
+| **med** | PDF export looks real but only toasts “coming soon” | `export.ts:79-87`, `stats-export-bar.tsx:59-70` | Hide or `disabled` + honest label; keep CSV/JSON — **done** (#10) |
+| **med** | Fuel cost history always maps `station: undefined` → UI always **“No station”** even when legacy `fuelStation` exists | `series.ts:186-196`, `stats-details.tsx:36`, `types/index.ts:70` | Map `entry.fuelStation`; if absent, omit station text — **done** |
 | **med** | Mixed locales: `"en-US"` liters/stops vs `ro-RO` distance/currency; insights mix both | `statistics-page-client.tsx:145,156`, `stats-charts.tsx:99,185`, `insights.ts:77` vs `:105` | One locale from settings / browser; stop hardcoding |
 | **med** | Custom period with empty From/To = all time; no From≤To check | `filters.ts:53-60`, `stats-filters-bar.tsx:81-107` | Require both dates or show guidance; reject inverted ranges — **done** |
 | **med** | Cost pie has no legend — one vehicle = unlabeled donut | `stats-charts.tsx:194-225` | Add `Legend` or list; hide pie when `< 2` vehicles — **done** |
-| **med** | History hard-truncates to 12 with no “show more” | `stats-details.tsx:28,53` | Expand control or link to `/fuel` |
+| **med** | History hard-truncates to 12 with no “show more” | `stats-details.tsx:28,53` | Expand control or link to `/fuel` — **done** |
 | **med** | Overview is 7 cards → awkward last row on `md`/`lg` grids | `statistics-page-client.tsx:115-159` | 6 metrics, or deliberate 2×3 / 4+3 layout |
 | **low** | Filter labels not associated (`htmlFor`) | `stats-filters-bar.tsx:34-36,58-60` | Wire `htmlFor` / `aria-labelledby` — **done** |
 | **low** | Summary icons inconsistent (3 of 7 missing) | `statistics-page-client.tsx:116-158` | Icons on all or none |
 | **low** | Hardcoded dark chart tooltip colors; ChartCard lacks `aria-label`; `AnimatedNumber` ignores reduced motion | `stats-charts.tsx:27-43`, `chart-card.tsx:36-41`, `animated-number.tsx:13-39` | CSS vars; label charts; respect `prefers-reduced-motion` |
 | **low** | Page “Insights” duplicates `/insights` with a weaker separate engine — no cross-link | `statistics-page-client.tsx:171-176`, `services/insights.ts` vs `features/insights` | Rename to “Highlights”, deep-link, or one engine |
-| **low** | Expandables: `aria-expanded` OK, missing `aria-controls` | `stats-details.tsx:136-150` | Add panel `id` + `aria-controls` |
+| **low** | Expandables: `aria-expanded` OK, missing `aria-controls` | `stats-details.tsx:136-150` | Add panel `id` + `aria-controls` — **done** |
 
 ### Documents `/documents`, `/documents/[id]`
 
@@ -217,13 +217,13 @@ Global (other areas):
 **Statistics / Insights / Calculators only** (this deep-dive):
 
 3. **Currency pass — Statistics + Calculators** (high) — thread `useCurrency()` through stats formatters + `formatCalcCurrency`; stop RON defaults on these screens  
-4. **Statistics honesty** (high/med) — surface load `error`; hide/disable PDF stub; stop “No station” fake line (`series.ts` / `stats-details.tsx`)  
+4. **Statistics honesty** (high/med) — surface load `error`; hide/disable PDF stub; stop “No station” fake line (`series.ts` / `stats-details.tsx`) — **done** (PDF in #10; error/station/history in honesty PR)  
 5. **Trip-split default passengers** (high) — fix `hasInput` / Reset always-on from `passengers: "2"` — **mitigated** (`hasInput` diffs Reset baseline; default `2` no longer forces dirty)  
-
 6. **Insights locked UX** (med) — progress meters + CTA to `/fuel`/`/service`; error+retry on hook  
-7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify — **date/pie/htmlFor done**; locale unify still open (#11)  
+7. **Stats filters & charts polish** (med) — custom date validation; pie legend / hide single-vehicle; history “show more”; locale unify — **date/pie/htmlFor/history done**; locale unify still open (#11)  
 8. **Calculators prefill + units + overflow** (med) — active-car tank/consumption/price (**prefill done**); settings suffixes; toolbar responsive; rename Saved “Copy” → “Duplicate” — **overflow/Duplicate/hub star done**; units suffixes still open (also #11)  
 9. **a11y pass** (low) — filter `htmlFor`, chart labels, `AnimatedNumber` reduced-motion, insights skeleton `aria-busy`, drop “Saved as placeholder” text — **placeholder done**  
+
 
 10. **Nav More icon / AuthGate language** (low; outside these three areas)
 

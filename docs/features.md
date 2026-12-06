@@ -114,20 +114,20 @@ Each section: purpose → user need → real usage → current state → gaps �
 
 **Real usage.** Open Stats → filter vehicle/period → read overview → expand charts/details → export CSV/JSON.
 
-**Current state.** Series built from real IDB fuel (`buildMonthlySeries`, etc.) — **no demo chart data**. Custom range validation + pie clarity improved (#19). PDF stub **removed** (CSV/JSON only). Shared formatters respect Settings more after #11. Load `error` + Retry via shared `LoadErrorState`.
+**Current state.** Series built from real IDB fuel (`buildMonthlySeries`, etc.) — **no demo chart data**. Custom range validation + pie clarity improved (#19). PDF stub **removed** (CSV/JSON only). Shared formatters respect Settings more after #11. Load `error` + Retry via shared `LoadErrorState` (#25; started in #16). Station mapped from `fuelStation` / omitted when absent (**#16**). History show-more + Fuel log link (**#16**). Stats section labeled **Highlights** with deep-link to `/insights` (this PR).
 
 **Gaps / bugs / missing.**
 - ~~Load error not rendered~~ — **done** (shared `LoadErrorState`; started in #16).
-- ~~Fuel cost history always “No station”~~ — **done** (#16 maps `fuelStation` / omits when absent).
-- Page “Insights” / highlights use a **weaker separate engine** from `/insights` — naming collision.
-- History truncates (e.g. 12) without “show more.”
+- ~~Always-“No station”~~ — **done** (#16).
+- ~~Page “Insights” naming collision~~ — **done** (Highlights + Open Insights link).
+- ~~History truncates without show more~~ — **done** (#16).
 - Overview card count can leave awkward grid rows; some locale hardcodes may remain.
 
-**Confusing UX.** “Insights” on Stats vs full Insights product — naming collision remains.
+**Confusing UX.** Highlights vs Insights clarified (separate product at `/insights`).
 
-**Hardcoded / fake.** Charts **real**. Station line honesty fixed in #16. Currency defaults largely fixed; re-audit any leftover RON/`en-US`.
+**Hardcoded / fake.** Charts **real**. Currency defaults largely fixed; re-audit any leftover RON/`en-US`.
 
-**Ideal fit.** Error+retry; omit station when absent; rename Highlights or deep-link to Insights; Settings locale/units everywhere; expandable history; clear empty vs filtered-empty.
+**Ideal fit.** Error+retry; omit station when absent; rename Highlights or deep-link to Insights; Settings locale/units everywhere; expandable history; clear empty vs filtered-empty — mostly met; locale/grid polish remain.
 
 ---
 
@@ -147,7 +147,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 - Cards often non-actionable (no deep links).
 - Consumption copy may hardcode `L/100km`.
 - Magic unlock mins (`3` months / `10` expenses) must stay shared with UI copy.
-- Statistics page duplicates a lighter “insights” list.
+- ~~Statistics page duplicates a lighter “insights” list~~ — labeled **Highlights** + deep-link to `/insights` (this PR); engines still separate by design.
 
 **Confusing UX.** Locked page with no next step; badge tokens like `vehicle_health` / `critical` on mobile.
 
@@ -388,7 +388,7 @@ Each section: purpose → user need → real usage → current state → gaps �
 Ordered for **user trust first**, then polish. Prefer small PRs. Skip paid/Vercel/env/secrets/destructive DB.
 
 1. ~~**Surface load errors + retry** on Dashboard, Statistics, Fuel, Service, Documents, Cars~~ — **done** (shared `LoadErrorState`; list pages). Detail-route errors still optional follow-up.
-2. **Statistics honesty leftovers** — rename/clarify Stats “Insights” vs `/insights` (“No station” done in #16).
+2. ~~**Statistics honesty leftovers** — stop always-“No station”; rename/clarify Stats “Insights” vs `/insights`~~ — **done** (#16 station/history/error; this PR Highlights naming).
 3. **Land / finish in-flight UI polish PRs** (#15–22) without expanding scope.
 4. **Calculators honesty** — prefill from active car; inline validation; toolbar/Duplicate naming; hub emoji → Lucide (if not merged).
 5. **Insights actionability** — unlock progress + CTAs; deep links on cards; shared threshold constants (if not merged).

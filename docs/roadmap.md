@@ -14,9 +14,10 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 1. **Research JTBD pass** — re-align [`docs/features.md`](./features.md) wording against [`docs/product.md`](./product.md) now that both are on `main` (#23, #24).  
    Andi direction: finish/merge in-flight UI polish only; **no new UI slices** until product docs land (gate met — continue honesty leftovers + open polish PRs).
 2. **Trust / honesty leftovers** (from features + ui-review; small PRs):  
-   1. ~~Surface load `error` + retry (Dashboard, Statistics, Fuel, Service, Documents, Cars)~~ — **this PR** (Statistics first in #16; shared `LoadErrorState` for all list pages here)  
-   2. Clarify Stats highlights vs `/insights` — “No station” / history show-more **done** (#16)  
-   3. Finish open polish PRs without expanding scope  
+   1. ~~Surface load `error` + retry (Dashboard, Statistics, Fuel, Service, Documents, Cars)~~ — **done** (#25; Statistics first in #16; shared `LoadErrorState` for list pages)  
+   2. ~~Clarify Stats highlights vs `/insights`~~ — “No station” / history show-more **done** (#16); Highlights naming + deep-link **this PR**  
+   3. Finish open polish PRs (#15–22) without expanding scope  
+
    4. Calculators prefill / validation / Duplicate naming / Lucide hub tip (if still open)  
    5. Insights unlock progress + CTAs + deep links (if still open)  
    6. Keyboard/`Link` list cards; Service filtered-empty; Settings notification honesty  
@@ -31,7 +32,7 @@ Living plan. The team updates this as Research lands and work ships. Merge gate:
 - **Surface load errors + retry** — shared `LoadErrorState` on Dashboard, Statistics, Fuel, Service, Documents, Cars list pages (this PR; Statistics started in #16).
 - **Features purpose audit** — [`docs/features.md`](./features.md) ([#24](https://github.com/MrTiKKy/fuel-mate/pull/24), SHA `5e3099c`).
 - **Product definition** — [`docs/product.md`](./product.md) ([#23](https://github.com/MrTiKKy/fuel-mate/pull/23), SHA `370fa5b`).
-- **Statistics honesty** — load error + Retry; map `fuelStation`; history show-more ([#16](https://github.com/MrTiKKy/fuel-mate/pull/16)).
+- **Statistics honesty** — load error + Retry; map `fuelStation`; history show-more ([#16](https://github.com/MrTiKKy/fuel-mate/pull/16)); Stats **Highlights** + `/insights` deep-link (this PR).
 - **Statistics filters / cost pie clarity** — [#19](https://github.com/MrTiKKy/fuel-mate/pull/19).
 - **Settings-aware formatters (currency/units pass)** — [#11](https://github.com/MrTiKKy/fuel-mate/pull/11).
 - **AuthGate English** — [#14](https://github.com/MrTiKKy/fuel-mate/pull/14).
